@@ -1,0 +1,33 @@
+name: Bootstrap Backstage
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate official application
+        run: |
+          set -eu
+          test ! -f package.json
+          corepack enable
+          cd "$RUNNER_TEMP"
+          npx --yes @backstage/create-app@latest --path golfdb-plus-backstage --skip-install
+          cd golfdb-plus-backstage
+          yarn install
+          yarn tsc
+          yarn build:backend
+          rsync -a --exclude=.git --exclude=node_modules --exclude=.gitignore --exclude=app-config.production.yaml ./ "$GITHUB_WORKSPACE/"
+      - name: Commit validated scaffold to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "bootstrap/backstage-${GITHUB_RUN_ID}"
+          git add .
+          git commit -m "Generate official Backstage application"
+          git push origin HEAD
