@@ -17,15 +17,32 @@ jobs:
           test ! -f package.json
           npm install --global corepack
           corepack enable
-          corepack prepare yarn@4.4.1 --activate
           cd "$RUNNER_TEMP"
-          npx --yes @backstage/create-app@latest --help
-          npx --yes @backstage/create-app@latest --name golfdb-plus-backstage --skip-install
+          sudo apt-get update
+          sudo apt-get install -y expect
+          # The official CLI prompts for the application name.
+          expect <<'EXPECT'
+          set timeout 300
+          spawn npx --yes @backstage/create-app@0.9.4 --skip-install
+          expect {
+            -re {Enter a name for the app} { send -- "golfdb-plus-backstage\r" }
+            timeout { exit 124 }
+            eof { exit 1 }
+          }
+          expect {
+            eof {}
+            timeout { exit 124 }
+          }
+          set result [wait]
+          exit [lindex $result 3]
+          EXPECT
           test -f golfdb-plus-backstage/package.json
           cd golfdb-plus-backstage
+          yarn --version
           yarn install
           yarn tsc
           yarn build:backend
+          cat .gitignore >> "$GITHUB_WORKSPACE/.gitignore"
           rsync -a --exclude=.git --exclude=.github --exclude=node_modules --exclude=dist --exclude=.yarn/cache --exclude=.gitignore --exclude=app-config.production.yaml ./ "$GITHUB_WORKSPACE/"
       - name: Commit validated scaffold to review branch
         run: |
