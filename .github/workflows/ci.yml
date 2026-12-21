@@ -45,3 +45,16 @@ jobs:
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push ghcr.io/nickolai-brennan/golfdb_plus_backstage:latest
+          # Inspect Backstage CLI dependency versions.
+yarn why @backstage/cli
+yarn why @backstage/cli-defaults
+yarn why @backstage/cli-node
+
+# Inspect Backstage package version alignment.
+yarn backstage-cli versions:check
+
+# Validate TypeScript independently.
+yarn tsc
+
+# Validate backend compilation.
+yarn build:backend
