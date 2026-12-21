@@ -37,14 +37,43 @@ jobs:
           exit [lindex $result 3]
           EXPECT
           test -f golfdb-plus-backstage/package.json
-          cd golfdb-plus-backstage
+      - name: Install dependencies
+        working-directory: ${{ runner.temp }}/golfdb-plus-backstage
+        run: |
+          set -eu
           yarn --version
           # Initial scaffold must be allowed to update its seed lockfile.
           YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
           # Verify the resulting lockfile is reproducible.
           yarn install --immutable
-          yarn tsc
-          yarn build:backend
+      - name: Inspect CLI dependencies
+        working-directory: ${{ runner.temp }}/golfdb-plus-backstage
+        run: |
+          yarn why @backstage/cli
+          yarn why @backstage/cli-defaults
+          yarn why @backstage/cli-node
+          yarn backstage-cli versions:check || echo "::warning::Backstage CLI version check failed"
+      - name: Preserve generated scaffold
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backstage-scaffold
+          path: |
+            ${{ runner.temp }}/golfdb-plus-backstage/
+            !${{ runner.temp }}/golfdb-plus-backstage/**/node_modules/**
+            !${{ runner.temp }}/golfdb-plus-backstage/.yarn/cache/**
+          include-hidden-files: true
+          retention-days: 7
+      - name: Validate TypeScript
+        working-directory: ${{ runner.temp }}/golfdb-plus-backstage
+        run: yarn tsc
+      - name: Compile backend
+        working-directory: ${{ runner.temp }}/golfdb-plus-backstage
+        run: yarn build:backend
+      - name: Copy validated scaffold
+        working-directory: ${{ runner.temp }}/golfdb-plus-backstage
+        run: |
+          set -eu
           cat .gitignore >> "$GITHUB_WORKSPACE/.gitignore"
           rsync -a --exclude=.git --exclude=.github --exclude=node_modules --exclude=dist --exclude=.yarn/cache --exclude=.gitignore --exclude=app-config.production.yaml ./ "$GITHUB_WORKSPACE/"
       - name: Commit validated scaffold to review branch
