@@ -22,4 +22,6 @@ RUN tar xzf bundle.tar.gz && rm bundle.tar.gz
 COPY --chown=node:node app-config.yaml app-config.production.yaml ./
 EXPOSE 7007
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 CMD node -e "fetch('http://127.0.0.1:7007/.backstage/health/v1/readiness',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+# Preserve explicitly configured origins; use Render’s public URL only as a fallback.
+# Docker executes the JSON-form command without Render parsing nested shell quotes.
+CMD ["/bin/sh","-c","if [ -z \"$BACKSTAGE_BACKEND_URL\" ] && [ -n \"$RENDER_EXTERNAL_URL\" ]; then export BACKSTAGE_BACKEND_URL=\"$RENDER_EXTERNAL_URL\"; fi; exec node packages/backend --config app-config.yaml --config app-config.production.yaml"]
