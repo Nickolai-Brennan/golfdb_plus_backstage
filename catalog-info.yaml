@@ -1,0 +1,42 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: golfdb-platform
+spec:
+  type: team
+  profile:
+    displayName: GolfDB+ Platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: golfdb-developer-platform
+spec:
+  owner: group:default/golfdb-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-developer-api
+  description: Independent Python FastAPI starter; no production data connected.
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  providesApis:
+    - golfdb-developer-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: golfdb-developer-api
+  description: FastAPI OpenAPI contract for the starter service.
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition:
+    $text: ./catalog/fastapi-openapi.json
