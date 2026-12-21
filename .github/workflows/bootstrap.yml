@@ -39,7 +39,10 @@ jobs:
           test -f golfdb-plus-backstage/package.json
           cd golfdb-plus-backstage
           yarn --version
-          yarn install
+          # Initial scaffold must be allowed to update its seed lockfile.
+          YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
+          # Verify the resulting lockfile is reproducible.
+          yarn install --immutable
           yarn tsc
           yarn build:backend
           cat .gitignore >> "$GITHUB_WORKSPACE/.gitignore"
