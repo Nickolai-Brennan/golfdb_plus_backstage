@@ -5,7 +5,7 @@ permissions:
   contents: write
 jobs:
   scaffold:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,14 +15,18 @@ jobs:
         run: |
           set -eu
           test ! -f package.json
+          npm install --global corepack
           corepack enable
+          corepack prepare yarn@4.4.1 --activate
           cd "$RUNNER_TEMP"
-          npx --yes @backstage/create-app@latest --path golfdb-plus-backstage --skip-install
+          npx --yes @backstage/create-app@latest --help
+          npx --yes @backstage/create-app@latest --name golfdb-plus-backstage --skip-install
+          test -f golfdb-plus-backstage/package.json
           cd golfdb-plus-backstage
           yarn install
           yarn tsc
           yarn build:backend
-          rsync -a --exclude=.git --exclude=node_modules --exclude=.gitignore --exclude=app-config.production.yaml ./ "$GITHUB_WORKSPACE/"
+          rsync -a --exclude=.git --exclude=.github --exclude=node_modules --exclude=dist --exclude=.yarn/cache --exclude=.gitignore --exclude=app-config.production.yaml ./ "$GITHUB_WORKSPACE/"
       - name: Commit validated scaffold to review branch
         run: |
           git config user.name "github-actions[bot]"
