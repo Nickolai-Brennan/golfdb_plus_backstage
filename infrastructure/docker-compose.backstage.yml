@@ -1,0 +1,9 @@
+# Explicit opt-in: requires a verified Backstage image and secure runtime config.
+services:
+  backstage:
+    image: ${BACKSTAGE_IMAGE:?Set BACKSTAGE_IMAGE to a verified Backstage image tag}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7007:7007"
+    env_file: .env
+    command: ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
