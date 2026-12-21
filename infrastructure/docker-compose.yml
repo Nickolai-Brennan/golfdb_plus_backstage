@@ -1,0 +1,8 @@
+services:
+  backstage:
+    image: ghcr.io/nickolai-brennan/golfdb_plus_backstage:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7007:7007"
+    env_file: .env
+    command: ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
