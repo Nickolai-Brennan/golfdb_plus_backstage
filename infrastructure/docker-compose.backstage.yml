@@ -2,8 +2,21 @@
 services:
   backstage:
     image: ${BACKSTAGE_IMAGE:?Set BACKSTAGE_IMAGE to a verified Backstage image tag}
+    init: true
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "127.0.0.1:7007:7007"
     env_file: .env
     command: ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+    # New backend readiness probe. Validate against the eventual portal release.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7007/.backstage/health/v1/readiness', {signal: AbortSignal.timeout(3000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
