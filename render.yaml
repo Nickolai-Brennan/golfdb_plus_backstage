@@ -13,10 +13,8 @@ projects:
             branch: main
             dockerfilePath: ./packages/backend/Dockerfile
             dockerContext: .
-            # Derive the assigned HTTPS backend origin at runtime.
-            dockerCommand: >-
-              /bin/sh -c 'export BACKSTAGE_BACKEND_URL="${RENDER_EXTERNAL_URL}";
-              exec node packages/backend --config app-config.yaml --config app-config.production.yaml'
+            # Use the image CMD; it derives the public origin at runtime.
+            dockerCommand: ""
             healthCheckPath: /.backstage/health/v1/readiness
             autoDeployTrigger: 'off'
             envVars:
