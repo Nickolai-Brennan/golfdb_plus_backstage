@@ -1,13 +1,12 @@
 app:
-  title: GolfDB+ Developer Portal
-  baseUrl: ${BACKSTAGE_BASE_URL}
-organization:
-  name: GolfDB+
+  baseUrl: ${BACKSTAGE_FRONTEND_URL}
 backend:
-  baseUrl: ${BACKSTAGE_BASE_URL}
-  listen:
-    host: 0.0.0.0
-    port: 7007
+  baseUrl: ${BACKSTAGE_BACKEND_URL}
+  listen: ':7007'
+  cors:
+    origin: ${BACKSTAGE_FRONTEND_URL}
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS]
+    credentials: true
   database:
     client: pg
     pluginDivisionMode: schema
@@ -19,7 +18,19 @@ backend:
       database: backstage
       ssl:
         rejectUnauthorized: true
-integrations:
-  github:
-    - host: github.com
-      token: ${GITHUB_TOKEN}
+auth:
+  environment: production
+  providers:
+    github:
+      production:
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: userIdMatchingUserEntityAnnotation
+catalog:
+  locations:
+    - type: url
+      target: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/blob/main/catalog-info.yaml
+      rules:
+        - allow: [Group, User, Component, System, API, Resource]

@@ -1,4 +1,6 @@
-# Cloud deployment — Railway (selected, not yet provisioned)
+# Backend-only cloud deployment — Railway (candidate, not yet provisioned)
+
+The frontend is now designated for Vercel. Follow [Vercel and backend deployment](vercel-deployment.md) for current configuration.
 
 ## Project setup
 Create a private Railway project named golfdb-plus-developer-platform in a US region, preferably near the existing Neon region if available. Connect the GitHub repository Nickolai-Brennan/golfdb_plus_backstage. Review workspace billing and set usage alerts or limits before enabling always-on services. Keep production credentials in the platform's secret variables; do not commit them.
@@ -25,7 +27,7 @@ Do not deploy this service until the official app compiles, the image exists, an
 - Healthcheck timeout: 300 seconds
 - Restart policy: on failure (10 initially); one replica; serverless sleeping disabled
 - Initial runtime planning: up to 2 vCPU/2 GiB RAM, adjust from measurements; build separately with sufficient memory
-- Keep the Neon project dedicated to Backstage. Set POSTGRES_HOST, POSTGRES_USER, POSTGRES_PASSWORD, BACKSTAGE_BASE_URL and GITHUB_TOKEN using the existing production template and validated generated configuration. Set provider authentication variables only after choosing and configuring an actual auth provider.
+- Keep the Neon project dedicated to Backstage. Set POSTGRES_HOST, POSTGRES_USER, POSTGRES_PASSWORD, BACKSTAGE_FRONTEND_URL, BACKSTAGE_BACKEND_URL and GITHUB_TOKEN using the existing production template and validated generated configuration. Set provider authentication variables only after choosing and configuring an actual auth provider.
 - Do not expose the portal or enable guest access as a production workaround. Verify the authenticated HTTPS route, allowed identities, plugin authorization and catalog ingestion before announcing a live URL.
 
 ## Monitoring and maintenance

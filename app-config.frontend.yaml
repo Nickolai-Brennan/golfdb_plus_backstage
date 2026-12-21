@@ -1,0 +1,15 @@
+# Only public configuration goes into the static browser bundle.
+app:
+  title: GolfDB+ Developer Portal
+  baseUrl: ${BACKSTAGE_FRONTEND_URL}
+  packages: all
+  extensions:
+    - page:catalog:
+        config:
+          path: /
+organization:
+  name: GolfDB+
+backend:
+  baseUrl: ${BACKSTAGE_BACKEND_URL}
+auth:
+  environment: production

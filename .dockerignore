@@ -1,0 +1,13 @@
+.git
+.yarn/cache
+.yarn/install-state.gz
+node_modules
+packages/*/node_modules
+plugins
+*.local.yaml
+.env*
+**/.env*
+**/__pycache__
+**/node_modules
+**/dist
+.vercel

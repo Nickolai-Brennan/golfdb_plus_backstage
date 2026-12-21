@@ -40,3 +40,32 @@ spec:
   system: golfdb-developer-platform
   definition:
     $text: ./catalog/fastapi-openapi.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: nickolai-brennan
+  annotations:
+    github.com/user-id: '94417625'
+spec:
+  memberOf: [golfdb-platform]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-backstage-frontend
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-backstage-backend
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
