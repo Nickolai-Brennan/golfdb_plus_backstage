@@ -1,3 +1,12 @@
 **/.env
 **/.env.local
 node_modules/
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.yarn/cache/
+.yarn/install-state.gz
+dist/
+dist-types/
+*.local.yaml
