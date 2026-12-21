@@ -5,7 +5,7 @@
 - Team: `golfdbplus`; project: `golfdb-plus-backstage`.
 - Git repository: `Nickolai-Brennan/golfdb_plus_backstage`; production branch: `main`.
 - Root directory: repository root; framework: Other; Node: 24.x.
-- Install: `corepack enable && yarn install --immutable`; build: `yarn build:frontend`; output: `packages/app/dist`.
+- Install: `corepack yarn@4.13.0 install --immutable`; build: `NODE_OPTIONS=--max-old-space-size=6144 corepack yarn@4.13.0 build:frontend`; output: `packages/app/dist`.
 - `vercel.json` installs an SPA fallback so deep links work.
 - `BACKSTAGE_FRONTEND_URL`: optional explicit production origin, otherwise Vercel system project URL.
 - `BACKSTAGE_BACKEND_URL`: actual HTTPS origin of the container backend. Set it before real sign-in; redeploy after updating it. The build deliberately uses an unresolvable `.invalid` address in Vercel if no backend is configured. This only produces a static sign-in shell, not a live dashboard.
@@ -39,7 +39,7 @@ Register a GitHub OAuth App in your own GitHub settings: homepage = Vercel produ
 
 ## 4. Centralized observability
 
-Both backend containers log to stdout/stderr; use the platform's centralized service-log view, with time, service, deployment and severity fields. Docker fallback aggregates both services via `docker compose ... logs --timestamps` and rotates locally (10 MB × 3 per service). Keep credentials and request payloads out of logs. Vercel retains build and request logs in its dashboard; no external drain is currently configured. A single cross-platform log store requires a selected protected ingestion destination, compatible Vercel plan, and host-side forwarder. Configure a Vercel log drain and a backend log forwarder to that same destination, validate delivery on each service and restrict dashboard access. Do not send secrets or private catalog contents to a public log endpoint.
+Both backend containers log to stdout/stderr; use the platform's centralized service-log view, with time, service, deployment and severity fields. Docker fallback aggregates both services via `docker compose ... logs --timestamps` and rotates locally (10 MB × 3 per service). Keep credentials and request payloads out of logs. Vercel retains build and request logs in its dashboard; the verified team plan is Hobby, which does not support external log drains. No external drain is configured. A single cross-platform log store requires a selected protected ingestion destination, compatible Vercel plan, and host-side forwarder. Configure a Vercel log drain and a backend log forwarder to that same destination, validate delivery on each service and restrict dashboard access. Do not send secrets or private catalog contents to a public log endpoint.
 
 ## 5. Neon backup and recovery
 

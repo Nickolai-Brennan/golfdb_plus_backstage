@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "corepack enable && yarn install --immutable",
-  "buildCommand": "yarn build:frontend",
+  "installCommand": "corepack yarn@4.13.0 install --immutable",
+  "buildCommand": "NODE_OPTIONS=--max-old-space-size=6144 corepack yarn@4.13.0 build:frontend",
   "outputDirectory": "packages/app/dist",
   "rewrites": [
     {

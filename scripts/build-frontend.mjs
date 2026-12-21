@@ -17,7 +17,7 @@ for (const [name, value] of Object.entries({frontend, backend})) {
   }
 }
 if (backend.endsWith('.invalid')) console.warn('Backstage backend is not provisioned; this is a static login shell only.');
-const result = spawnSync('yarn', ['workspace', 'app', 'build', '--config', path.join(root, 'app-config.frontend.yaml')], {
+const result = spawnSync('corepack', ['yarn@4.13.0', 'workspace', 'app', 'build', '--config', path.join(root, 'app-config.frontend.yaml')], {
   cwd: root,
   env: {...process.env, BACKSTAGE_FRONTEND_URL: frontend, BACKSTAGE_BACKEND_URL: backend},
   stdio: 'inherit',
