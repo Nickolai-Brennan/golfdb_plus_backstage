@@ -1,0 +1,58 @@
+# Free-tier preview only. Keep Vercel and the dedicated Neon database external.
+# Render's free plan supports public web services, not private services.
+projects:
+  - name: golfdb-plus-backstage
+    environments:
+      - name: preview
+        services:
+          - type: web
+            name: golfdb-plus-backstage-backend
+            runtime: docker
+            plan: free
+            region: ohio
+            branch: main
+            dockerfilePath: ./packages/backend/Dockerfile
+            dockerContext: .
+            # Derive the assigned HTTPS backend origin at runtime.
+            dockerCommand: >-
+              /bin/sh -c 'export BACKSTAGE_BACKEND_URL="${RENDER_EXTERNAL_URL}";
+              exec node packages/backend --config app-config.yaml --config app-config.production.yaml'
+            healthCheckPath: /.backstage/health/v1/readiness
+            autoDeployTrigger: 'off'
+            envVars:
+              - key: PORT
+                value: "7007"
+              - key: NODE_ENV
+                value: production
+              # Limit the runtime JS heap on the 512 MB preview instance.
+              - key: NODE_OPTIONS
+                value: --max-old-space-size=320
+              - key: BACKSTAGE_FRONTEND_URL
+                value: https://golfdb-plus-backstage.vercel.app
+              - key: POSTGRES_HOST
+                value: ep-calm-tree-bnouyfgl.c-10.us-east-2.aws.neon.tech
+              - key: POSTGRES_USER
+                value: backstage_owner
+              # Enter these in Render's dashboard, not in GitHub.
+              - key: POSTGRES_PASSWORD
+                sync: false
+              - key: AUTH_GITHUB_CLIENT_ID
+                sync: false
+              - key: AUTH_GITHUB_CLIENT_SECRET
+                sync: false
+              - key: GITHUB_TOKEN
+                sync: false
+          - type: web
+            name: golfdb-plus-fastapi
+            runtime: docker
+            plan: free
+            region: ohio
+            branch: main
+            rootDir: services/fastapi
+            dockerfilePath: ./Dockerfile
+            dockerContext: .
+            healthCheckPath: /health
+            autoDeployTrigger: 'off'
+            envVars:
+              - key: PORT
+                value: "8000"
