@@ -1,0 +1,34 @@
+name: GolfDB+ hosted connection gate
+on:
+  workflow_dispatch:
+    inputs:
+      require_authenticated:
+        description: Require authenticated read-only Neon readiness on both backend hosts
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check deployed service connections
+        env:
+          DATA_OPS_API_TOKEN: ${{ secrets.GOLFDB_LEGACY_DATA_OPS_API_TOKEN }}
+          INDEPENDENT_DATA_OPS_API_TOKEN: ${{ secrets.GOLFDB_INDEPENDENT_DATA_OPS_API_TOKEN }}
+          REQUIRE_AUTHENTICATED: ${{ inputs.require_authenticated }}
+        shell: bash
+        run: |
+          if [[ "$REQUIRE_AUTHENTICATED" == "true" ]]; then
+            python tools/stack/stack.py live --require-authenticated
+          else
+            python tools/stack/stack.py live
+          fi
