@@ -176,10 +176,12 @@ def query(sql: str, args: tuple = ()) -> list[dict]:
     dsn = os.environ.get("DATA_OPS_DATABASE_URL")
     if not dsn:
         raise HTTPException(status_code=503, detail="Data Operations database is not configured")
+    stage = "connect"
     try:
         with psycopg.connect(dsn, connect_timeout=8, row_factory=dict_row,
                              sslmode="verify-full", sslrootcert="system") as conn:
             # A single explicit read-only transaction is compatible with the Neon pooler.
+            stage = "transaction"
             conn.read_only = True
             with conn.cursor() as cursor:
                 cursor.execute("SET LOCAL statement_timeout = '8s'")
@@ -187,7 +189,16 @@ def query(sql: str, args: tuple = ()) -> list[dict]:
                 return cursor.fetchall()
     except psycopg.Error as exc:
         # Log only the class; avoid leaking DSN, SQL values, or server error detail.
-        logger.warning("Data Operations query unavailable (%s)", type(exc).__name__)
+        detail = str(exc).lower()
+        markers = {"tls_certificate": ("certificate", "sslrootcert", "ssl error"),
+                   "authentication": ("authentication", "password", "role"),
+                   "dns": ("resolve", "name resolution", "getaddrinfo"),
+                   "network": ("timeout", "refused", "network", "unreachable"),
+                   "channel_binding": ("channel binding", "channel_binding"),
+                   "endpoint": ("endpoint", "pooler", "database does not exist")}
+        category = next((label for label, words in markers.items() if any(word in detail for word in words)), "other")
+        logger.warning("Data Operations unavailable stage=%s category=%s class=%s sqlstate=%s",
+                       stage, category, type(exc).__name__, exc.sqlstate or "none")
         raise HTTPException(status_code=503, detail="Data Operations database unavailable") from None
 
 

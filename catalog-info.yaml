@@ -69,3 +69,106 @@ spec:
   lifecycle: experimental
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: pgatour-r
+  title: pgatouR
+  description: "PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; runtime validation pending."
+  links:
+    - url: https://github.com/Nickolai-Brennan/pgatouR
+      title: Source reference
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition: |-
+    PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; runtime validation pending.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: pgatour-python
+  title: pgatourPY
+  description: "PGA TOUR Python client. Operations: pga_tournaments, pga_schedule, pga_players, pga_leaderboard, pga_stats, pga_shot_details. Sample tournament identity verified."
+  links:
+    - url: https://github.com/Nickolai-Brennan/pgatourPY
+      title: Source reference
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition: |-
+    PGA TOUR Python client. Operations: pga_tournaments, pga_schedule, pga_players, pga_leaderboard, pga_stats, pga_shot_details. Sample tournament identity verified.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: golfastr-r
+  title: golfastr
+  description: "R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. Runtime validation pending."
+  links:
+    - url: https://github.com/Nickolai-Brennan/golfastr_copy
+      title: Source reference
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition: |-
+    R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. Runtime validation pending.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: pga-tourcast
+  title: PGA TOURCAST
+  description: "Read-only GraphQL operation shotDetailsV4Compressed(tournamentId, playerId, round, includeRadar). Endpoint: https://orchestrator.pgatour.com/graphql. Validate decoded wrapper and payload IDs; coordinate units and frame require review."
+  links:
+    - url: https://github.com/Nickolai-Brennan/GolfDBPlus_pga-tour-unofficial-api
+      title: Source reference
+spec:
+  type: custom
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition: |-
+    Read-only GraphQL operation shotDetailsV4Compressed(tournamentId, playerId, round, includeRadar). Endpoint: https://orchestrator.pgatour.com/graphql. Validate decoded wrapper and payload IDs; coordinate units and frame require review.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: pga-tourcast-range
+  title: PGA TOURCAST Range
+  description: "Separate REST API for range sessions and practice shots. Sample response identity verified."
+  links:
+    - url: https://www.pgatour.com/article/news/latest/2026/03/09/pga-tour-launches-tourcast-range-the-players-championship
+      title: Source reference
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition:
+    $text: ./catalog/tourcast-range-openapi.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-source-connectors
+  description: Manual read-only source probes and staged collectors; no automated ingestion enabled.
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  consumesApis:
+    - pgatour-r
+    - pgatour-python
+    - golfastr-r
+    - pga-tourcast
+    - pga-tourcast-range
