@@ -40,6 +40,8 @@ projects:
                 sync: false
               - key: GITHUB_TOKEN
                 sync: false
+              - key: DATA_OPS_API_TOKEN
+                sync: false
           - type: web
             name: golfdb-plus-fastapi
             runtime: docker
@@ -54,3 +56,9 @@ projects:
             envVars:
               - key: PORT
                 value: "8000"
+              - key: DATA_OPS_API_TOKEN
+                sync: false
+              - key: DATA_OPS_DATABASE_URL
+                sync: false
+              - key: DATA_OPS_REGISTER_JSON
+                sync: false
