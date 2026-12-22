@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
-import { MarkdownContent } from '@backstage/core-components';
 
 // Verified snapshot from official PGA TOUR announcements (2026-08-26 and 2026-12-21).
 // Backend canonical record lives in Neon reference.season_schedule.
