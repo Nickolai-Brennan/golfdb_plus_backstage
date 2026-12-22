@@ -1,0 +1,12 @@
+{
+  "app": "golfdb-plus-backstage",
+  "change_id": "example-001",
+  "public": true,
+  "files": [
+    {
+      "path": "docs/app-generated/example.md",
+      "content": "# Example\nSynthetic public documentation only.\n",
+      "expected_sha256": null
+    }
+  ]
+}
