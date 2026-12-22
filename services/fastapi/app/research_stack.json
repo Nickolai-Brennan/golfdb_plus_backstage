@@ -1,0 +1,180 @@
+[
+  {
+    "id": "react",
+    "title": "React + TypeScript",
+    "category": "Frontend",
+    "status": "implemented",
+    "role": "Research and resources portal",
+    "links": [
+      "vite",
+      "fastapi",
+      "catalog"
+    ]
+  },
+  {
+    "id": "vite",
+    "title": "Vite",
+    "category": "Frontend",
+    "status": "implemented",
+    "role": "Frontend development and build",
+    "links": [
+      "react",
+      "fastapi"
+    ]
+  },
+  {
+    "id": "fastapi",
+    "title": "FastAPI",
+    "category": "Backend",
+    "status": "implemented",
+    "role": "Catalog, health, storage and premium prototype",
+    "links": [
+      "catalog",
+      "sqlite",
+      "storage"
+    ]
+  },
+  {
+    "id": "catalog",
+    "title": "Versioned research catalog",
+    "category": "Data",
+    "status": "implemented",
+    "role": "JSON definitions and aggregate evidence",
+    "links": [
+      "quarto",
+      "react",
+      "sqlite"
+    ]
+  },
+  {
+    "id": "sqlite",
+    "title": "SQLite",
+    "category": "Data",
+    "status": "implemented local",
+    "role": "Archive receipts and ingestion audit; not production",
+    "links": [
+      "storage",
+      "fastapi"
+    ]
+  },
+  {
+    "id": "postgres",
+    "title": "PostgreSQL / Neon",
+    "category": "Data",
+    "status": "planned",
+    "role": "Authorized canonical normalized tables",
+    "links": [
+      "fastapi",
+      "catalog"
+    ]
+  },
+  {
+    "id": "quarto",
+    "title": "Quarto",
+    "category": "Research",
+    "status": "implemented",
+    "role": "Reproducible journal and publishing",
+    "links": [
+      "jupyter",
+      "shiny",
+      "catalog"
+    ]
+  },
+  {
+    "id": "jupyter",
+    "title": "Jupyter / Python",
+    "category": "Research",
+    "status": "installed in prior journal; kernel blocked",
+    "role": "Notebook computation and analytics",
+    "links": [
+      "quarto"
+    ]
+  },
+  {
+    "id": "shiny",
+    "title": "Shiny / Shinylive",
+    "category": "Research",
+    "status": "standalone Shiny implemented; embed blocked previously",
+    "role": "Interactive research experiments",
+    "links": [
+      "quarto"
+    ]
+  },
+  {
+    "id": "backstage",
+    "title": "Backstage",
+    "category": "Developer portal",
+    "status": "adapter source only",
+    "role": "Internal software catalog and plugin host",
+    "links": [
+      "framework-map",
+      "cloud-storage"
+    ]
+  },
+  {
+    "id": "framework-map",
+    "title": "Framework Map plugin",
+    "category": "Backstage plugin",
+    "status": "adapter source; host integration unverified",
+    "role": "Dependency map and integration registry",
+    "links": [
+      "backstage",
+      "fastapi"
+    ]
+  },
+  {
+    "id": "cloud-storage",
+    "title": "Cloud Storage plugin",
+    "category": "Backstage plugin",
+    "status": "adapter source; host integration unverified",
+    "role": "Operator intake and raw file catalog UI",
+    "links": [
+      "backstage",
+      "storage",
+      "fastapi"
+    ]
+  },
+  {
+    "id": "storage",
+    "title": "Private source storage",
+    "category": "Infrastructure",
+    "status": "private bucket provisioned; pilot verification",
+    "role": "Neon S3-compatible private content-addressed archive and discovery records",
+    "links": [
+      "sqlite",
+      "cloud-storage"
+    ]
+  },
+  {
+    "id": "drive",
+    "title": "Existing Google Drive intake",
+    "category": "Integration",
+    "status": "external existing workflow; untouched",
+    "role": "Separate source intake; requires explicit destination approval",
+    "links": [
+      "storage"
+    ]
+  },
+  {
+    "id": "pgatour",
+    "title": "PGA TOUR GraphQL definitions",
+    "category": "Source",
+    "status": "22 operation definitions; no live access",
+    "role": "Source acquisition contracts",
+    "links": [
+      "fastapi",
+      "catalog"
+    ]
+  },
+  {
+    "id": "premium",
+    "title": "GolfDB+ Premium API",
+    "category": "Product",
+    "status": "key-gated contract prototype",
+    "role": "Future licensed research data service",
+    "links": [
+      "fastapi",
+      "catalog"
+    ]
+  }
+]

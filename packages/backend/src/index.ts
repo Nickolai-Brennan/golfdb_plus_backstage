@@ -68,4 +68,7 @@ backend.add(import('@backstage/plugin-signals-backend'));
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
+// Internal Research Lab bridge (disabled until configured)
+backend.add(import('./plugins/researchLab'));
+
 backend.start();
