@@ -61,7 +61,7 @@ GitHub sign-in requires that the developer OAuth application is configured.
 - **GolfDB+ integrated stack** (`.github/workflows/stack-ci.yml`): central
   push/PR and manual runs; reusable by the two independent caller repositories.
   Checks out three independent refs, records resolved commit SHAs, installs
-  locked dependencies, runs unit tests, checks OpenAPI, builds the customer
+  locked dependencies, runs unit tests, checks generated OpenAPI and compares it with the Backstage catalog snapshot, builds the customer
   frontend and Backstage workspaces, and launches all four services.
   A disposable PostgreSQL container holds Backstage plugin data, and CI
   uses synthetic credentials; it does not connect to Neon or real OAuth.
@@ -89,6 +89,8 @@ GitHub sign-in requires that the developer OAuth application is configured.
 4. Run the hosted connection gate; confirm OAuth sign-in and catalog access
    manually against production. Retain the prior deploy and legacy endpoint
    for rollback until the cutover passes.
+
+If an API contract changes, include the updated Backstage catalog snapshot in the coordinated commit set. Use the central manual workflow with explicit backend/frontend refs to validate coordinated changes before release.
 
 The current Vercel Git integrations still build from their own repositories.
 Render services are manually deployed; this is a verification workflow, not

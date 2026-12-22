@@ -164,6 +164,13 @@ def test(paths):
          "import json; from app.main import app; from pathlib import Path; "
          "assert json.loads(Path('catalog/fastapi-openapi.json').read_text()) == app.openapi(), 'OpenAPI drift'"],
         paths["backend"])
+    # The Backstage catalog must not describe a different API than the
+    # independent backend checkout. Fail before launching either client.
+    backend_contract = json.loads((paths["backend"] / "catalog/fastapi-openapi.json").read_text())
+    portal_contract = json.loads((paths["backstage"] / "catalog/fastapi-openapi.json").read_text())
+    if backend_contract != portal_contract:
+        raise StackError("Backstage and independent backend OpenAPI snapshots differ")
+    print("PASS cross-repository OpenAPI parity", flush=True)
     run(["npm", "test"], paths["frontend"], env)
     # Verify production defaults without embedding a local navigation override.
     frontend_build_env = env.copy()
