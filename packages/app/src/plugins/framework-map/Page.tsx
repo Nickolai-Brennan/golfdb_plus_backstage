@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useApi,discoveryApiRef,fetchApiRef} from '@backstage/core-plugin-api';
 type Component={id:string,title:string,category:string,status:string,role:string,links:string[]};
 export function FrameworkMapPage(){

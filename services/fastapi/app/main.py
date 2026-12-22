@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from .data_ops import router
+from .research_archive import router as research_router
 
 app = FastAPI(
     title="GolfDB+ Developer API",
@@ -30,9 +31,10 @@ def health() -> HealthResponse:
 @app.middleware("http")
 async def prevent_metadata_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/api/v1/data-ops/"):
+    if request.url.path.startswith(("/api/v1/data-ops/", "/api/v1/archive", "/api/v1/catalog/stack")):
         response.headers["Cache-Control"] = "private, no-store"
     return response
 
 
 app.include_router(router)
+app.include_router(research_router)

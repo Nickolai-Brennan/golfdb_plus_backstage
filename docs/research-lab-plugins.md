@@ -1,26 +1,26 @@
-# GolfDB+ Research Lab Backstage plugins
+# GolfDB+ Research Lab: private cloud archive
 
-Two authenticated developer-portal pages are installed in this source branch using the Backstage 1.58 frontend system PageBlueprint:
+Two authenticated Backstage pages use PageBlueprint with lazy page imports:
+- `/framework-map` reads the generic technology registry.
+- `/cloud-storage` lists discovered metadata separately from actually archived source revisions.
 
-- /framework-map maps technologies, plugins, data systems and integration connections from the private Research Lab stack catalog.
-- /cloud-storage lists and archives operator-authorized raw source revisions. All files remain pending source-rights and ingestion review.
+## Deployment contract
 
-The app features are registered in App.tsx. The existing sidebar discovers page navigation automatically. A dedicated backend plugin provides a server-side bridge. No Research Lab data or secret is bundled in this public repository.
+The archive API is now part of the existing `services/fastapi` Developer API. The Backstage backend forwards only configured routes over HTTPS. The public HTTPS service still requires a high-entropy operator key; users also need a verified Backstage identity in the archive operator allowlist. No bucket key or operator secret enters the browser. No public raw download route is added, and raw archival never activates ingestion or redistribution.
 
-## Configuration
+Set backend environment variables: `GOLFDB_RESEARCH_LAB_URL` (trusted Developer API origin), `GOLFDB_OPERATOR_KEY` (shared server-side secret), `GOLFDB_ARCHIVE_OPERATORS` (comma-separated canonical user refs; empty denies). Set Developer API variables: `GOLFDB_OPERATOR_KEY`, `GOLFDB_S3_BUCKET`, `GOLFDB_S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`. Use private object storage and path-style SigV4. Use the provider secret manager for values; retain Render Dashboard/secret configuration as source of truth, never commit values. Save-only configuration becomes active only on deployment. Credential expiry/rotation must be managed. Neon credentials scope to a branch, not a single bucket; keep them server-side.
 
-Run the separate Research Lab FastAPI service inside a private network. Set environment variables on the **Backstage backend**:
+## Data and transfer contract
 
-- GOLFDB_RESEARCH_LAB_URL: trusted private service base URL, e.g. http://127.0.0.1:8000 for same-host development.
-- GOLFDB_OPERATOR_KEY: same generated operator secret configured on the private Lab backend. Do not put it in frontend variables or a public config.
-- GOLFDB_ARCHIVE_OPERATORS: comma-separated, verified canonical Backstage user entity refs. The default empty allowlist denies all archive operations.
-
-Framework map accepts authenticated Backstage users. Raw archive reads and writes additionally require an allowlisted authenticated user; the bridge forwards the operator secret only to the trusted configured service. Missing configuration yields 503, invalid credentials 401/403. Uploads require octet-stream and are limited to 25 MiB. Identical filename/digest returns the existing receipt; raw bytes do not have a public download endpoint.
-
-The separate Lab backend defaults to private local file storage; S3 is opt-in and requires an authorized pre-created bucket, IAM role, encryption and access policy. No cloud bucket, credentials, production database, API poller, normalized ingestion, publication job or billing has been activated here.
+- Discovery revisions: `research-lab/discovery/<revision>.json`; no bytes or archive reference.
+- Archive original bytes: `research-lab/raw/sha256/<digest>`; SHA-256 full byte readback before receipt.
+- Durable receipts: `research-lab/receipts/<revision>.json`; conditional immutable write. Same filename + digest returns existing receipt and re-verifies object. Different bytes create a new revision. Content address is an application integrity convention, not provider-enforced WORM retention.
+- Manifest and revision fingerprint records: separate prefixes. Never publish private contents.
+- Source intake stays disabled pending explicit approval for each original file. Synthetic pilot objects are isolated under a test prefix.
+- HTTP request body streamed by Backstage, bounded by FastAPI; spooled to disk; 100 MiB maximum per request, 8 MiB multipart threshold/part size, two concurrent cloud transfers, retry budget and limited timeout. No browser-side credentials or across-reload resume. Failed readback creates no receipt; investigate orphan object before retry. Durable browse uses private S3 receipt listing; future database indexing is recommended for large catalogs.
 
 ## Validation and rollout
 
-The independent Lab backend has local synthetic upload/idempotency/auth tests. This Backstage host integration is a source change proposed for review. Run yarn install --immutable, yarn tsc, yarn build:frontend, yarn build:backend and authenticated browser smoke tests on the host before deployment. Verify unauthorized and non-allowlisted users receive denied requests, and validate synthetic file receipt and duplicate replay. Do not enable live collection or paid data access until separately approved.
+Full host `tsc --noEmit` and `yarn build:all` passed with generated frontend assets, backend bundle and skeleton. Fresh immutable dependency installation was killed at native build step after linking; clean-container install and authenticated running-host smoke test remain required. Developer API: 17 unittest cases passed including OpenAPI snapshot, auth, explicit upload approval, size rejection and idempotency contracts. Live synthetic small and 9+ MiB multipart transfer and full SHA-256 readback passed via private storage; 25 metadata-only source discoveries and their manifest were recorded, no attached source bytes uploaded. No credentials or private catalog records in this repository. CI/merge/deploy are separate; do not deploy this draft without reviewing the remaining runtime checks.
 
-Reference: https://backstage.io/docs/frontend-system/building-plugins/index/ and https://backstage.io/docs/backend-system/architecture/plugins/.
+Test locally: `cd services/fastapi && python -m unittest discover -s tests -v`; root: `corepack yarn@4.13.0 install --immutable`, `corepack yarn@4.13.0 tsc --noEmit`, `corepack yarn@4.13.0 build:all`. Validate authenticated page, discovery listing, no-store responses, unauthorized/forbidden requests and retry of a synthetic file after deploying the reviewed revision. Do not expose bucket credentials in UI or logs.
