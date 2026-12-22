@@ -1,0 +1,885 @@
+{
+  "version": "2026-12-21.2",
+  "status": "mapping contracts; all ingestion disabled",
+  "policy": {
+    "archive": "all original payloads immutable with digest, completeness and revision manifest; no raw in public repository",
+    "dedup": "one atomic canonical request claim per upstream operation+normalized parameters+window; retries only by owner; R has no routine PGA network access; independent ESPN separate; hosted ShotLink backfill only",
+    "publish": "all routes enabled=false; block unresolved identity, missing destination, unclear units or incomplete reconciliation; no auto activation"
+  },
+  "routes": [
+    {
+      "source": "pgatourpy",
+      "operation": "pga_schedule",
+      "grain": "tour/season/event",
+      "destinations": {
+        "reference.event": {
+          "pga_event_id": "tournament_id (or validated response id)",
+          "season": "year/season_year as integer",
+          "tour_code": "verified request tour",
+          "event_name": "tournament_name"
+        },
+        "reference.event_source_id": {
+          "source_key": "canonical PGA source namespace pgatourpy",
+          "external_id": "provider tournament_id",
+          "event_id": "resolved reference.event UUID"
+        }
+      },
+      "blockers": [
+        "49 schedule events vs 48 existing canonical events: ID-level reconciliation needed; display_date is not ISO start/end, so schedule_source cannot yet be populated",
+        "Shared operation: one canonical acquisition only"
+      ],
+      "evidence": "PGA schedule schema verified by R worker and matching Python implementation",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_schedule",
+      "grain": "tour/season/event",
+      "destinations": {
+        "reference.event": {
+          "pga_event_id": "tournament_id (or validated response id)",
+          "season": "year/season_year as integer",
+          "tour_code": "verified request tour",
+          "event_name": "tournament_name"
+        },
+        "reference.event_source_id": {
+          "source_key": "canonical PGA source namespace pgatourpy",
+          "external_id": "provider tournament_id",
+          "event_id": "resolved reference.event UUID"
+        }
+      },
+      "blockers": [
+        "No independent raw acquisition in production; use cached canonical response/parity, exclusive explicit fallback only",
+        "Season event coverage and dates not reconciled"
+      ],
+      "evidence": "Live 49 unique IDs, R 0.3.0; run 50968083910",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_tournaments",
+      "grain": "event / nested courses",
+      "destinations": {
+        "reference.event": {
+          "pga_event_id": "tournament_id (or validated response id)",
+          "season": "year/season_year as integer",
+          "tour_code": "verified request tour",
+          "event_name": "tournament_name"
+        },
+        "reference.event_source_id": {
+          "source_key": "canonical PGA source namespace pgatourpy",
+          "external_id": "provider tournament_id",
+          "event_id": "resolved reference.event UUID"
+        },
+        "reference.course": {
+          "pga_course_id": "courses[].id",
+          "course_name": "courses[].course_name"
+        },
+        "reference.course_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "courses[].id",
+          "course_id": "resolved course UUID"
+        }
+      },
+      "blockers": [
+        "Resolve event context; course identities currently absent; course/event association and overview metadata not represented"
+      ],
+      "evidence": "Live sample event identity verified previously; nested course shape from pinned package",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_players",
+      "grain": "PGA player",
+      "destinations": {
+        "reference.player": {
+          "pga_player_id": "player_id",
+          "player_name": "display_name"
+        },
+        "reference.player_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "player_id",
+          "player_id": "resolved PGA UUID"
+        }
+      },
+      "blockers": [
+        "Verify authoritative player IDs and directory coverage before inserting; other bio fields raw-only"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_leaderboard",
+      "grain": "event/player/snapshot",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        }
+      },
+      "blockers": [
+        "Raw response tournament identity required; score/position/status/snapshot need dedicated event leaderboard table"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_scorecard",
+      "grain": "event/player/round/hole",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "resolved course UUID (never name-only)",
+          "hole_number": "hole_number",
+          "occurrence": "1 only for verified regulation unique hole; repeat occurrence requires explicit evidence",
+          "par": "par",
+          "score": "score; null for unfinished hole"
+        }
+      },
+      "blockers": [
+        "Flattened response omits provider event/player/course IDs; verify raw wrapper, course and round/hole identities; round total absent from normalized schema"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_leaderboard_holes",
+      "grain": "event/player/round/course/hole",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "resolved course UUID (never name-only)",
+          "hole_number": "hole_number",
+          "occurrence": "1 only for verified regulation unique hole; repeat occurrence requires explicit evidence",
+          "par": "par",
+          "score": "score; null for unfinished hole"
+        }
+      },
+      "blockers": [
+        "Check response current_round matches requested round; do not treat summary or playoffs as regulation; reconcile hole score"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_tee_times",
+      "grain": "event/player/round",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        }
+      },
+      "blockers": [
+        "No tee time, group, start tee or UTC snapshot destination; no writes until target added"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_course_stats",
+      "grain": "event/course/round/hole",
+      "destinations": {
+        "reference.course": {
+          "pga_course_id": "course_id",
+          "course_name": "course_name"
+        },
+        "reference.course_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "course_id",
+          "course_id": "resolved course UUID"
+        },
+        "reference.event_course_setup": {
+          "event_id": "resolved event UUID",
+          "course_id": "resolved course UUID",
+          "round_number": "round_number",
+          "hole_number": "hole_number",
+          "par": "par",
+          "yardage": "yardage after unit verification"
+        }
+      },
+      "blockers": [
+        "Exclude summary rows; verify course ID, round and unit; course scoring aggregates lack destination"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_stats",
+      "grain": "tour/season/stat/event optional/player",
+      "destinations": {
+        "statistics.metric_definition": {
+          "metric_key": "namespaced stat_id",
+          "description": "stat_description (metadata)",
+          "unit": "approved definition unit",
+          "grain": "approved grain",
+          "formula_version": "version of verified definition",
+          "status": "reviewed status"
+        }
+      },
+      "blockers": [
+        "Season/event player metrics cannot be written to round_stat; verify unit, sample, definition and response identity"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_leaderboard",
+      "grain": "event/player/snapshot",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Raw response tournament identity required; score/position/status/snapshot need dedicated event leaderboard table"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_scorecard",
+      "grain": "event/player/round/hole",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "resolved course UUID (never name-only)",
+          "hole_number": "hole_number",
+          "occurrence": "1 only for verified regulation unique hole; repeat occurrence requires explicit evidence",
+          "par": "par",
+          "score": "score; null for unfinished hole"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Flattened response omits provider event/player/course IDs; verify raw wrapper, course and round/hole identities; round total absent from normalized schema"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_leaderboard_holes",
+      "grain": "event/player/round/course/hole",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "resolved course UUID (never name-only)",
+          "hole_number": "hole_number",
+          "occurrence": "1 only for verified regulation unique hole; repeat occurrence requires explicit evidence",
+          "par": "par",
+          "score": "score; null for unfinished hole"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Check response current_round matches requested round; do not treat summary or playoffs as regulation; reconcile hole score"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_tee_times",
+      "grain": "event/player/round",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "No tee time, group, start tee or UTC snapshot destination; no writes until target added"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_course_stats",
+      "grain": "event/course/round/hole",
+      "destinations": {
+        "reference.course": {
+          "pga_course_id": "course_id",
+          "course_name": "course_name"
+        },
+        "reference.course_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "course_id",
+          "course_id": "resolved course UUID"
+        },
+        "reference.event_course_setup": {
+          "event_id": "resolved event UUID",
+          "course_id": "resolved course UUID",
+          "round_number": "round_number",
+          "hole_number": "hole_number",
+          "par": "par",
+          "yardage": "yardage after unit verification"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Exclude summary rows; verify course ID, round and unit; course scoring aggregates lack destination"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_stats",
+      "grain": "tour/season/stat/event optional/player",
+      "destinations": {
+        "statistics.metric_definition": {
+          "metric_key": "namespaced stat_id",
+          "description": "stat_description (metadata)",
+          "unit": "approved definition unit",
+          "grain": "approved grain",
+          "formula_version": "version of verified definition",
+          "status": "reviewed status"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Season/event player metrics cannot be written to round_stat; verify unit, sample, definition and response identity"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_players",
+      "grain": "PGA player",
+      "destinations": {
+        "reference.player": {
+          "pga_player_id": "player_id",
+          "player_name": "display_name"
+        },
+        "reference.player_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "player_id",
+          "player_id": "resolved PGA UUID"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Verify authoritative player IDs and directory coverage before inserting; other bio fields raw-only"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_tournaments",
+      "grain": "event / nested courses",
+      "destinations": {
+        "reference.event": {
+          "pga_event_id": "tournament_id (or validated response id)",
+          "season": "year/season_year as integer",
+          "tour_code": "verified request tour",
+          "event_name": "tournament_name"
+        },
+        "reference.event_source_id": {
+          "source_key": "canonical PGA source namespace pgatourpy",
+          "external_id": "provider tournament_id",
+          "event_id": "resolved reference.event UUID"
+        },
+        "reference.course": {
+          "pga_course_id": "courses[].id",
+          "course_name": "courses[].course_name"
+        },
+        "reference.course_source_id": {
+          "source_key": "pgatourpy",
+          "external_id": "courses[].id",
+          "course_id": "resolved course UUID"
+        }
+      },
+      "blockers": [
+        "Reuse canonical PGA acquisition; R parity/fallback only",
+        "Resolve event context; course identities currently absent; course/event association and overview metadata not represented"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pgatourpy",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourpy",
+      "operation": "pga_shot_details",
+      "grain": "event/player/round",
+      "destinations": {
+        "ingestion.file_manifest": {
+          "source_key": "registered source",
+          "external_id": "canonical operation and scope",
+          "revision": "immutable revision/hash",
+          "file_name": "original archive name",
+          "sha256": "SHA256 of raw bytes",
+          "storage_uri": "private object storage URI",
+          "size_bytes": "raw byte length",
+          "status": "validated archive or quarantined"
+        }
+      },
+      "blockers": [
+        "Delegate to raw TOURCAST decoder; flattened output loses identity; no independent HTTP call"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pga_tourcast",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pgatourR",
+      "operation": "pga_shot_details",
+      "grain": "event/player/round",
+      "destinations": {
+        "ingestion.file_manifest": {
+          "source_key": "registered source",
+          "external_id": "canonical operation and scope",
+          "revision": "immutable revision/hash",
+          "file_name": "original archive name",
+          "sha256": "SHA256 of raw bytes",
+          "storage_uri": "private object storage URI",
+          "size_bytes": "raw byte length",
+          "status": "validated archive or quarantined"
+        }
+      },
+      "blockers": [
+        "Delegate to raw TOURCAST decoder; R parity/fallback only; no independent HTTP call"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "pga_tourcast",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pga_tourcast",
+      "operation": "shotDetailsV4Compressed",
+      "grain": "event/player/round/hole/scoring stroke",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "payload.round"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "confirmed course crosswalk; no course ID in decoded sample",
+          "hole_number": "holes[].holeNumber",
+          "occurrence": "1 only when unique regulation hole",
+          "par": "holes[].par",
+          "score": "holes[].score parsed as positive integer for completed hole"
+        },
+        "shot_tracking.shot": {
+          "hole_id": "resolved hole UUID",
+          "shot_number": "holes[].strokes[].strokeNumber for unique scoring stroke only",
+          "shot_type": "strokeType (provider record type, not inferred OTT/approach)",
+          "distance_yards": "distance parsed explicitly yds/ft/in",
+          "source_file_id": "immutable archive file UUID"
+        },
+        "shot_tracking.shot_coordinates": {
+          "shot_id": "resolved scoring stroke UUID",
+          "coordinate_system": "provider TOURCAST frame; confirm units/version before publication",
+          "start_x": "overview.leftToRightCoords.fromCoords.tourcastX",
+          "start_y": "overview.leftToRightCoords.fromCoords.tourcastY",
+          "start_z": "overview.leftToRightCoords.fromCoords.tourcastZ",
+          "end_x": "overview.leftToRightCoords.toCoords.tourcastX",
+          "end_y": "overview.leftToRightCoords.toCoords.tourcastY",
+          "end_z": "overview.leftToRightCoords.toCoords.tourcastZ",
+          "source_revision": "raw revision",
+          "metadata": "preserve normalized x/y, orientation, green frame separately; never blend frames"
+        },
+        "shot_tracking.shot_radar": {
+          "shot_id": "resolved scoring stroke UUID",
+          "ball_speed_mph": "radarData.ballSpeed after units verified",
+          "club_speed_mph": "radarData.clubSpeed after units/zero sentinel review",
+          "spin_rpm": "radarData.launchSpin after units verified",
+          "apex_ft": "radarData.apexHeight after units verified",
+          "smash_factor": "radarData.smashFactor after zero sentinel review",
+          "launch_angle_deg": "radarData.verticalLaunchAngle after units verified",
+          "metadata": "preserve other radar fields and coefficients"
+        }
+      },
+      "blockers": [
+        "DROP shares scoring stroke number; propose non-scoring action entity; no overwrite",
+        "Coordinate frame/units and radar zero/missing semantics unresolved",
+        "Trajectory coefficients are not sampled XYZ rows; need times/units/method before using shot_trajectory",
+        "No course IDs in decoded sample; course reference empty; verify course against authoritative metadata",
+        "Raw archive and complete, partial, penalty, playoff and multi-course test gates required"
+      ],
+      "evidence": "Live decoded sample: 18 holes, 69 records, 68 scoring strokes, 1 DROP; 30 radar objects; all 68 scoring distances parsed",
+      "network_owner": "pga_tourcast",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_schedule",
+      "grain": "ESPN tour/season/event",
+      "destinations": {
+        "reference.schedule_source": {
+          "source_key": "espn (provider namespace; golfastr adapter recorded in lineage)",
+          "external_id": "event_id ESPN string",
+          "season": "requested year plus date/season coverage checks",
+          "event_name": "tournament_name",
+          "start_date": "start_date",
+          "end_date": "end_date",
+          "event_id": "verified event crosswalk UUID or NULL",
+          "match_status": "matched only with evidence, otherwise unmatched/review"
+        }
+      },
+      "blockers": [
+        "ESPN IDs never become PGA IDs; verify event crosswalk; compare ID-level coverage not just counts"
+      ],
+      "evidence": "Live 49 unique ESPN IDs and dates; R job 50968083910",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_player_ids",
+      "grain": "ESPN/PGA identity pair",
+      "destinations": {
+        "reconciliation.identity_evidence": {
+          "entity_type": "player",
+          "source_key": "espn",
+          "external_id": "espn_player_id",
+          "matched_uuid": "PGA player UUID resolved using pga_player_id",
+          "status": "candidate until crosswalk reviewed",
+          "evidence": "source revision, events_matched, first_season, last_season and uniqueness"
+        },
+        "reference.player_source_id": {
+          "source_key": "espn",
+          "external_id": "espn_player_id",
+          "player_id": "verified PGA UUID"
+        }
+      },
+      "blockers": [
+        "Crosswalk is derived from matched names within events; verify evidence, collisions and ambiguous rows; no name-only linking"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_event_ids",
+      "grain": "ESPN/PGA event pair",
+      "destinations": {
+        "reconciliation.identity_evidence": {
+          "entity_type": "event",
+          "source_key": "espn",
+          "external_id": "espn_tournament_id",
+          "matched_uuid": "resolved event UUID by pga_tournament_id and year",
+          "status": "candidate until reviewed",
+          "evidence": "field_overlap, start_date, year, source revision"
+        },
+        "reference.event_source_id": {
+          "source_key": "espn",
+          "external_id": "espn_tournament_id",
+          "event_id": "verified canonical UUID"
+        }
+      },
+      "blockers": [
+        "Require unique source ID, year and overlap review; reject ambiguous crosswalk"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_leaderboard",
+      "grain": "ESPN event/player",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        }
+      },
+      "blockers": [
+        "Resolve ESPN event/player crosswalk; standings and result target absent; no overwrite of primary PGA scores"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_holes",
+      "grain": "ESPN event/player/round/hole",
+      "destinations": {
+        "event_tracking.player_event": {
+          "player_id": "verified player UUID",
+          "event_id": "verified event UUID"
+        },
+        "round_tracking.round": {
+          "player_event_id": "resolved player-event UUID",
+          "round_number": "validated source round_number"
+        },
+        "hole_tracking.hole": {
+          "round_id": "resolved round UUID",
+          "course_id": "resolved course UUID (never name-only)",
+          "hole_number": "hole_number",
+          "occurrence": "1 only for verified regulation unique hole; repeat occurrence requires explicit evidence",
+          "par": "par",
+          "score": "score; null for unfinished hole"
+        }
+      },
+      "blockers": [
+        "Independent scoring check only; resolve ESPN IDs and verified course separately; playoffs/assumed order and missing player coverage require review"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_shots",
+      "grain": "hosted PGA event/player/round/hole/stroke",
+      "destinations": {
+        "shot_tracking.shot": {
+          "hole_id": "resolved hole UUID",
+          "shot_number": "stroke after non-scoring action separation",
+          "shot_type": "stroke_type",
+          "distance_yards": "distance (documented yards)",
+          "source_file_id": "archive file UUID"
+        },
+        "shot_tracking.shot_coordinates": {
+          "shot_id": "resolved stroke UUID",
+          "coordinate_system": "normalized 2D diagram; orientation validation required",
+          "start_x": "from_x",
+          "start_y": "from_y",
+          "end_x": "to_x",
+          "end_y": "to_y",
+          "source_revision": "hosted snapshot digest",
+          "metadata": "units and frame"
+        },
+        "shot_tracking.shot_radar": {
+          "shot_id": "resolved stroke UUID",
+          "ball_speed_mph": "ball_speed",
+          "club_speed_mph": "club_speed",
+          "spin_rpm": "spin_rate",
+          "apex_ft": "apex_height",
+          "smash_factor": "smash_factor",
+          "launch_angle_deg": "launch_angle",
+          "metadata": "remaining source metrics"
+        }
+      },
+      "blockers": [
+        "Same ShotLink upstream lineage as TOURCAST; historical coverage gap fill only, never competing writer",
+        "Validate hosted digest/schema and source units, occurrence, course and non-scoring action keys"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_course_setup",
+      "grain": "hosted event/course/round/hole",
+      "destinations": {
+        "reference.event_course_setup": {
+          "event_id": "resolved tournament_id UUID",
+          "course_id": "resolved course_id UUID",
+          "round_number": "round",
+          "hole_number": "hole",
+          "par": "par",
+          "yardage": "yardage",
+          "pin_x": "pin_x normalized green diagram",
+          "pin_y": "pin_y normalized green diagram"
+        }
+      },
+      "blockers": [
+        "Confirm course and normalized pin frame; do not mix with world coordinates; older seasons null"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_tee_times",
+      "grain": "hosted event/player/round",
+      "destinations": {
+        "round_tracking.round": {
+          "player_event_id": "verified player-event UUID",
+          "round_number": "round"
+        }
+      },
+      "blockers": [
+        "No normalized destination for group/tee_time/start_tee/timezone; keep raw"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "golfastr",
+      "operation": "load_strokes_gained",
+      "grain": "PGA player/season",
+      "destinations": {
+        "statistics.metric_definition": {
+          "metric_key": "approved SG category key",
+          "grain": "player-season per-round average",
+          "unit": "strokes per round",
+          "formula_version": "verified source definition version",
+          "description": "approved SG category definition",
+          "status": "reviewed status"
+        }
+      },
+      "blockers": [
+        "Per-round average is not a single round observation; need season metric table; bundled fallback must be separately versioned"
+      ],
+      "evidence": "pinned client implementation; payload validation pending",
+      "network_owner": "golfastr",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pga_range_tracker",
+      "operation": "event_index",
+      "grain": "event/player/session index",
+      "destinations": {
+        "ingestion.file_manifest": {
+          "source_key": "registered source",
+          "external_id": "canonical operation and scope",
+          "revision": "immutable revision/hash",
+          "file_name": "original archive name",
+          "sha256": "SHA256 of raw bytes",
+          "storage_uri": "private object storage URI",
+          "size_bytes": "raw byte length",
+          "status": "validated archive or quarantined"
+        }
+      },
+      "blockers": [
+        "Archive discovery; verify provider event and session counts before scheduling bounded player requests"
+      ],
+      "evidence": "Prior live index: 124 players, seven dates",
+      "network_owner": "pga_range_tracker",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    },
+    {
+      "source": "pga_range_tracker",
+      "operation": "player_session",
+      "grain": "event/player/date + practice shot",
+      "destinations": {
+        "range_tracking.practice_session": {
+          "player_id": "verified PGA UUID",
+          "source_key": "pga_range_tracker",
+          "external_session_id": "tournamentId:playerId:sessionId (date by itself is not unique)",
+          "session_date": "sessionId ISO date",
+          "metadata": "tournamentId/eventId, provider player/session identity, raw file reference and source revision"
+        },
+        "range_tracking.practice_shot": {
+          "session_id": "resolved practice session UUID",
+          "shot_number": "rangeShots[].shotNumber, unique within session",
+          "metrics": "preserve shotId, shotHitTime, distance, distanceDisplay, radarDataDisplay and ballTrajectory as source values plus explicit unit/time/frame metadata"
+        }
+      },
+      "blockers": [
+        "Verify index expected count per player/date and session semantics; no competition shot writes",
+        "Verify numeric distance and timestamp units; coefficients not sampled XYZ; storage/lineage and replay test remain"
+      ],
+      "evidence": "Live sample identity verified; 32 distinct shotNumber/shotId",
+      "network_owner": "pga_range_tracker",
+      "enabled": false,
+      "unmapped_policy": "archive original payload/revision; quarantine unresolved or unmapped fields; never silently drop"
+    }
+  ]
+}
