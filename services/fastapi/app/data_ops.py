@@ -7,6 +7,7 @@ import hmac
 import json
 import logging
 import os
+import ssl
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -176,10 +177,17 @@ def query(sql: str, args: tuple = ()) -> list[dict]:
     dsn = os.environ.get("DATA_OPS_DATABASE_URL")
     if not dsn:
         raise HTTPException(status_code=503, detail="Data Operations database is not configured")
+    # psycopg's bundled libpq may have a different default trust-store path from
+    # the hosting container. Use Python's resolved OS CA bundle explicitly.
+    # Never fall back to unverified TLS or permit hostname mismatches.
+    ca_file = ssl.get_default_verify_paths().cafile
+    if not ca_file or not os.path.isfile(ca_file):
+        logger.warning("Data Operations unavailable: host CA bundle not found")
+        raise HTTPException(status_code=503, detail="Data Operations TLS trust store unavailable")
     stage = "connect"
     try:
         with psycopg.connect(dsn, connect_timeout=8, row_factory=dict_row,
-                             sslmode="verify-full", sslrootcert="system") as conn:
+                             sslmode="verify-full", sslrootcert=ca_file) as conn:
             # A single explicit read-only transaction is compatible with the Neon pooler.
             stage = "transaction"
             conn.read_only = True
