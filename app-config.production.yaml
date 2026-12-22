@@ -34,3 +34,14 @@ catalog:
       target: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/blob/main/catalog-info.yaml
       rules:
         - allow: [Group, User, Component, System, API, Resource]
+
+# Only an authenticated Backstage user or service may access these read-only APIs.
+# The upstream service token stays on the backend and is not bundled into Vercel.
+proxy:
+  endpoints:
+    '/data-ops':
+      target: https://golfdb-plus-fastapi-7vak.onrender.com/api/v1/data-ops
+      credentials: require
+      allowedMethods: [GET]
+      headers:
+        Authorization: Bearer ${DATA_OPS_API_TOKEN}
