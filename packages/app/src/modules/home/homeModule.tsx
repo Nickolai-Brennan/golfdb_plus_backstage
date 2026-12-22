@@ -8,7 +8,7 @@ const content = `
 Backstage is your developer portal — a single place to manage all your
 software, services, and documentation.
 
-### Quick Start
+### 2027 PGA TOUR season\n\n- **[2027 Tournament Schedule](https://www.pgatour.com/schedule)** — 42 event weeks imported into GolfDB+ Neon, including six FedExCup Fall events.\n- [GolfDB+ 2027 schedule integration notes](https://github.com/Nickolai-Brennan/golfdb_plus_backstage/blob/feature/2027-season-schedule/docs/2027-schedule.md)\n- Read-only backend route: \`GET /api/v1/schedule?season=2027\` (requires server-side authentication).\n\n### Quick Start
 
 - **Explore the catalog** — Browse all your organization's software in
   the [Software Catalog](/catalog)
