@@ -2,13 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GolfDB+ Developer API",
-    "description": "Starter service for catalog integration. No golf data or database access yet.",
-    "version": "0.1.0"
+    "description": "Authenticated read-only operations metadata, mapping review and draft schedules. No ingestion writes.",
+    "version": "0.2.0"
   },
   "servers": [
     {
+      "url": "https://golfdb-plus-fastapi-7vak.onrender.com",
+      "description": "Protected production API"
+    },
+    {
       "url": "http://localhost:8000",
-      "description": "Local development only"
+      "description": "Local development"
     }
   ],
   "paths": {
@@ -18,7 +22,7 @@
           "Operations"
         ],
         "summary": "Health",
-        "description": "Check API process liveness; this does not verify database connectivity.",
+        "description": "Process liveness only; use authenticated readiness to check Neon.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -33,10 +37,672 @@
           }
         }
       }
+    },
+    "/api/v1/data-ops/readiness": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Readiness",
+        "operationId": "readiness_api_v1_data_ops_readiness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/data-ops/schema": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Schema Map",
+        "description": "Live schema structure; row counts are estimates, not full scans.",
+        "operationId": "schema_map_api_v1_data_ops_schema_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaMap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/data-ops/sources": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Sources",
+        "operationId": "sources_api_v1_data_ops_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Source"
+                  },
+                  "type": "array",
+                  "title": "Response Sources Api V1 Data Ops Sources Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/data-ops/datasets": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Datasets",
+        "operationId": "datasets_api_v1_data_ops_datasets_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dataset"
+                  },
+                  "title": "Response Datasets Api V1 Data Ops Datasets Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data-ops/runs": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Runs",
+        "operationId": "runs_api_v1_data_ops_runs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Run"
+                  },
+                  "title": "Response Runs Api V1 Data Ops Runs Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data-ops/quality": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Quality",
+        "operationId": "quality_api_v1_data_ops_quality_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QualityIssue"
+                  },
+                  "title": "Response Quality Api V1 Data Ops Quality Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data-ops/lineage": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Lineage",
+        "operationId": "lineage_api_v1_data_ops_lineage_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Lineage"
+                  },
+                  "title": "Response Lineage Api V1 Data Ops Lineage Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data-ops/models": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Models",
+        "operationId": "models_api_v1_data_ops_models_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelEntry"
+                  },
+                  "title": "Response Models Api V1 Data Ops Models Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data-ops/mappings": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Mappings",
+        "operationId": "mappings_api_v1_data_ops_mappings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/data-ops/schedules": {
+      "get": {
+        "tags": [
+          "Data Operations"
+        ],
+        "summary": "Schedules",
+        "operationId": "schedules_api_v1_data_ops_schedules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service credential"
+          },
+          "503": {
+            "description": "Data Operations configuration or database unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Column": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "nullable": {
+            "type": "boolean",
+            "title": "Nullable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "nullable"
+        ],
+        "title": "Column"
+      },
+      "Constraint": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "p",
+              "f",
+              "u",
+              "c",
+              "x"
+            ],
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "definition"
+        ],
+        "title": "Constraint"
+      },
+      "Dataset": {
+        "properties": {
+          "dataset_key": {
+            "type": "string",
+            "title": "Dataset Key"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "grain": {
+            "type": "string",
+            "title": "Grain"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_key",
+          "source_key",
+          "entity_type",
+          "grain",
+          "enabled"
+        ],
+        "title": "Dataset"
+      },
+      "FieldCandidate": {
+        "properties": {
+          "source_path": {
+            "type": "string",
+            "title": "Source Path"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "transform": {
+            "type": "string",
+            "title": "Transform"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "approved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Approved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_path",
+          "destination",
+          "transform",
+          "evidence",
+          "approved"
+        ],
+        "title": "FieldCandidate"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -56,6 +722,538 @@
           "service"
         ],
         "title": "HealthResponse"
+      },
+      "Lineage": {
+        "properties": {
+          "lineage_id": {
+            "type": "integer",
+            "title": "Lineage Id"
+          },
+          "source_asset": {
+            "type": "string",
+            "title": "Source Asset"
+          },
+          "target_asset": {
+            "type": "string",
+            "title": "Target Asset"
+          },
+          "transformation_version": {
+            "type": "string",
+            "title": "Transformation Version"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lineage_id",
+          "source_asset",
+          "target_asset",
+          "transformation_version",
+          "run_id",
+          "created_at"
+        ],
+        "title": "Lineage"
+      },
+      "Mapping": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "grain": {
+            "type": "string",
+            "title": "Grain"
+          },
+          "job": {
+            "type": "string",
+            "title": "Job"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "partial",
+              "payload-blocked",
+              "target-gap",
+              "raw-only"
+            ],
+            "title": "Status"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Targets"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "field_candidates": {
+            "items": {
+              "$ref": "#/components/schemas/FieldCandidate"
+            },
+            "type": "array",
+            "title": "Field Candidates"
+          },
+          "enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Enabled"
+          },
+          "fallback": {
+            "type": "string",
+            "title": "Fallback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "source_file",
+          "grain",
+          "job",
+          "status",
+          "targets",
+          "blockers",
+          "field_candidates",
+          "enabled",
+          "fallback"
+        ],
+        "title": "Mapping"
+      },
+      "MappingResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "const": "draft / disabled",
+            "title": "Status"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/Mapping"
+            },
+            "type": "array",
+            "title": "Mappings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "status",
+          "mappings"
+        ],
+        "title": "MappingResponse"
+      },
+      "ModelEntry": {
+        "properties": {
+          "model_key": {
+            "type": "string",
+            "title": "Model Key"
+          },
+          "owner_schema": {
+            "type": "string",
+            "title": "Owner Schema"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_key",
+          "owner_schema"
+        ],
+        "title": "ModelEntry"
+      },
+      "QualityIssue": {
+        "properties": {
+          "issue_id": {
+            "type": "integer",
+            "title": "Issue Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "dataset_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Key"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "issue_code": {
+            "type": "string",
+            "title": "Issue Code"
+          },
+          "detected_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Detected At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issue_id",
+          "run_id",
+          "dataset_key",
+          "severity",
+          "issue_code",
+          "detected_at"
+        ],
+        "title": "QualityIssue"
+      },
+      "Readiness": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "const": "golfdb_plus",
+            "title": "Database"
+          },
+          "read_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Read Only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "read_only"
+        ],
+        "title": "Readiness"
+      },
+      "Run": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "source_key",
+          "status",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "Run"
+      },
+      "Schedule": {
+        "properties": {
+          "job": {
+            "type": "string",
+            "title": "Job"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "local_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Time"
+          },
+          "interval_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Minutes"
+          },
+          "timezone": {
+            "type": "string",
+            "const": "America/Detroit",
+            "title": "Timezone"
+          },
+          "prerequisites": {
+            "type": "string",
+            "title": "Prerequisites"
+          },
+          "enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job",
+          "mode",
+          "local_time",
+          "interval_minutes",
+          "timezone",
+          "prerequisites",
+          "enabled"
+        ],
+        "title": "Schedule"
+      },
+      "ScheduleResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "const": "draft / disabled",
+            "title": "Status"
+          },
+          "schedules": {
+            "items": {
+              "$ref": "#/components/schemas/Schedule"
+            },
+            "type": "array",
+            "title": "Schedules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "status",
+          "schedules"
+        ],
+        "title": "ScheduleResponse"
+      },
+      "SchemaMap": {
+        "properties": {
+          "database": {
+            "type": "string",
+            "const": "golfdb_plus",
+            "title": "Database",
+            "default": "golfdb_plus"
+          },
+          "row_count_type": {
+            "type": "string",
+            "const": "estimate",
+            "title": "Row Count Type",
+            "default": "estimate"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/Table"
+            },
+            "type": "array",
+            "title": "Tables"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tables"
+        ],
+        "title": "SchemaMap"
+      },
+      "Source": {
+        "properties": {
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_key",
+          "source_kind",
+          "enabled"
+        ],
+        "title": "Source"
+      },
+      "Table": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "schema_name": {
+            "type": "string",
+            "title": "Schema Name"
+          },
+          "estimated_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Rows"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/Column"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/Constraint"
+            },
+            "type": "array",
+            "title": "Constraints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "schema_name",
+          "estimated_rows",
+          "columns",
+          "constraints"
+        ],
+        "title": "Table"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Server-side Data Operations token. Never put it in a browser bundle.",
+        "scheme": "bearer"
       }
     }
   }
