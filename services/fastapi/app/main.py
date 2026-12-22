@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from .data_ops import router
+from .season_schedule import router as schedule_router
 
 app = FastAPI(
     title="GolfDB+ Developer API",
@@ -36,3 +37,4 @@ async def prevent_metadata_caching(request: Request, call_next):
 
 
 app.include_router(router)
+app.include_router(schedule_router)
