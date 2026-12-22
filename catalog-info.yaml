@@ -76,7 +76,7 @@ kind: API
 metadata:
   name: pgatour-r
   title: pgatouR
-  description: "PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; runtime validation pending."
+  description: "PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; 2026 schedule validated (49 unique PGA IDs); other operations pending. R is parity/fallback only."
   links:
     - url: https://github.com/Nickolai-Brennan/pgatouR
       title: Source reference
@@ -86,7 +86,7 @@ spec:
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
   definition: |-
-    PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; runtime validation pending.
+    PGA TOUR R client. Operations: pga_schedule, pga_leaderboard, pga_stats, pga_leaderboard_holes, pga_shot_details. Pinned user fork; 2026 schedule validated (49 unique PGA IDs); other operations pending. R is parity/fallback only.
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
@@ -110,7 +110,7 @@ kind: API
 metadata:
   name: golfastr-r
   title: golfastr
-  description: "R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. Runtime validation pending."
+  description: "R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. 2026 ESPN schedule validated (49 unique event IDs); other operations pending."
   links:
     - url: https://github.com/Nickolai-Brennan/golfastr_copy
       title: Source reference
@@ -120,7 +120,7 @@ spec:
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
   definition: |-
-    R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. Runtime validation pending.
+    R client for ESPN scores and hosted historical PGA data. Operations: load_schedule, load_leaderboard, load_holes, load_shots, load_player_ids, load_event_ids. 2026 ESPN schedule validated (49 unique event IDs); other operations pending.
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
@@ -172,3 +172,23 @@ spec:
     - golfastr-r
     - pga-tourcast
     - pga-tourcast-range
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-r-validation-worker
+  description: Isolated on-demand R package validation on GitHub Actions; no ingestion credentials or scheduled collection.
+  links:
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/actions/runs/50968083910
+      title: Passed R validation run
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/blob/main/tools/source-connectors/DESTINATION-MAPPINGS.md
+      title: Source ownership and destination mappings
+spec:
+  type: worker
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  consumesApis:
+    - pgatour-r
+    - golfastr-r
