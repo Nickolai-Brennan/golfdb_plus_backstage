@@ -1,0 +1,2 @@
+# User-maintained fork pinned to the inspected revision.
+pgatourpy @ https://api.github.com/repos/Nickolai-Brennan/pgatourPY/tarball/1aba86d23c3ec97502f578af94736db07144afbe
