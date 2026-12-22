@@ -1,45 +1,14 @@
+# Only reviewed software/infrastructure metadata belongs in this public catalog.
 apiVersion: backstage.io/v1alpha1
 kind: Group
 metadata:
   name: golfdb-platform
+  description: GolfDB+ platform engineering and data governance
 spec:
   type: team
   profile:
     displayName: GolfDB+ Platform
   children: []
----
-apiVersion: backstage.io/v1alpha1
-kind: System
-metadata:
-  name: golfdb-developer-platform
-spec:
-  owner: group:default/golfdb-platform
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: golfdb-developer-api
-  description: Authenticated read-only GolfDB+ Data Operations API.
-spec:
-  type: service
-  lifecycle: experimental
-  owner: group:default/golfdb-platform
-  system: golfdb-developer-platform
-  providesApis:
-    - golfdb-developer-api
----
-apiVersion: backstage.io/v1alpha1
-kind: API
-metadata:
-  name: golfdb-developer-api
-  description: Versioned schema, registry, mapping, schedule, lineage and monitoring API.
-spec:
-  type: openapi
-  lifecycle: experimental
-  owner: group:default/golfdb-platform
-  system: golfdb-developer-platform
-  definition:
-    $text: ./catalog/fastapi-openapi.json
 ---
 apiVersion: backstage.io/v1alpha1
 kind: User
@@ -51,36 +20,160 @@ spec:
   memberOf: [golfdb-platform]
 ---
 apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: golfdb-developer-platform
+  title: GolfDB+ Platform
+  description: Independently deployed customer application, developer API and developer portal.
+spec:
+  owner: group:default/golfdb-platform
+---
+apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: golfdb-backstage-frontend
+  title: Backstage Portal
+  description: Authenticated developer portal on Vercel.
+  annotations:
+    github.com/project-slug: Nickolai-Brennan/golfdb_plus_backstage
+  links:
+    - url: https://golfdb-plus-backstage.vercel.app
+      title: Developer portal
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/actions
+      title: CI runs
+  tags: [react, typescript, vercel]
 spec:
   type: website
   lifecycle: experimental
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
+  dependsOn: [component:golfdb-backstage-backend]
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: golfdb-backstage-backend
+  title: Backstage Backend
+  description: Catalog, search, GitHub sign-in, TechDocs, and authenticated read-only API proxy.
+  annotations:
+    github.com/project-slug: Nickolai-Brennan/golfdb_plus_backstage
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://dashboard.render.com/web/srv-dckpikl6e07s73d1i9fg
+      title: Render deployment
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/tree/main/docs
+      title: Runbooks
+  tags: [nodejs, typescript, render]
 spec:
   type: service
   lifecycle: experimental
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
+  consumesApis: [golfdb-developer-api]
+  dependsOn: [resource:golfdb-backstage-postgres, component:golfdb-developer-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-developer-api
+  title: Legacy Developer API
+  description: Current read-only API target retained during independent service verification.
+  annotations:
+    github.com/project-slug: Nickolai-Brennan/golfdb_plus_backstage
+  links:
+    - url: https://golfdb-plus-fastapi-7vak.onrender.com/docs
+      title: OpenAPI docs
+    - url: https://dashboard.render.com/web/srv-dckpikl6e07s73d1i9eg
+      title: Render deployment
+  tags: [python, fastapi, legacy]
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  providesApis: [golfdb-developer-api]
+  dependsOn: [resource:golfdb-data-postgres]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: golfdb-independent-api
+  title: Independent FastAPI Backend
+  description: Separately deployed API repository; authenticated parity required before traffic migration.
+  annotations:
+    github.com/project-slug: Nickolai-Brennan/golfdb_plus_backend
+  links:
+    - url: https://golfdb-plus-backend.onrender.com/docs
+      title: OpenAPI docs
+    - url: https://dashboard.render.com/web/srv-dcl6jg7lk1mc73fda1d0
+      title: Render deployment
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_backend/actions
+      title: CI runs
+  tags: [python, fastapi, render]
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  providesApis: [golfdb-developer-api]
+  dependsOn: [resource:golfdb-data-postgres]
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: golfdb-customer-frontend
+  title: Customer Frontend
+  description: Minimal standalone React application; current health proxy still uses the legacy API.
+  annotations:
+    github.com/project-slug: Nickolai-Brennan/golfdb_plus_frontend
   links:
     - url: https://github.com/Nickolai-Brennan/golfdb_plus_frontend
-      title: Repository
+      title: Source repository
+    - url: https://github.com/Nickolai-Brennan/golfdb_plus_frontend/actions
+      title: CI runs
+  tags: [react, typescript, vite]
 spec:
   type: website
   lifecycle: experimental
   owner: group:default/golfdb-platform
   system: golfdb-developer-platform
-  consumesApis:
-    - golfdb-developer-api
+  dependsOn: [component:golfdb-developer-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: golfdb-developer-api
+  title: Developer API v1
+  description: Versioned read-only schema, registry, mapping, schedule, lineage and monitoring contract.
+  tags: [openapi, read-only]
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+  definition:
+    $text: ./catalog/fastapi-openapi.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: golfdb-backstage-postgres
+  title: Backstage Metadata Database
+  description: Dedicated Neon backstage database; never stores GolfDB+ raw golf data.
+  tags: [postgresql, neon]
+spec:
+  type: database
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: golfdb-data-postgres
+  title: GolfDB+ Data Database
+  description: Separate Neon golfdb_plus database. Developer API uses a scoped read-only role.
+  tags: [postgresql, neon]
+spec:
+  type: database
+  owner: group:default/golfdb-platform
+  system: golfdb-developer-platform

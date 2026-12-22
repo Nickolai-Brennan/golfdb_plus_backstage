@@ -10,7 +10,10 @@ RUN yarn install --immutable
 COPY packages packages
 RUN yarn tsc && yarn build:backend
 FROM node:24-trixie-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ libsqlite3-dev ca-certificates && rm -rf /var/lib/apt/lists/* && corepack enable
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv make g++ libsqlite3-dev ca-certificates && rm -rf /var/lib/apt/lists/* && corepack enable
+COPY techdocs-requirements.txt /tmp/techdocs-requirements.txt
+RUN python3 -m venv /opt/techdocs && /opt/techdocs/bin/pip install --no-cache-dir -r /tmp/techdocs-requirements.txt
+ENV PATH="/opt/techdocs/bin:${PATH}"
 WORKDIR /app
 RUN chown node:node /app
 USER node

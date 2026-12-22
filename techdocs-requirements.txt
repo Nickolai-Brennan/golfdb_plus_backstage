@@ -1,0 +1,2 @@
+# Backstage TechDocs v1-compatible build plugin; upgrade after validating rendering.
+mkdocs-techdocs-core==1.7.1
