@@ -1,0 +1,13 @@
+# Local integration only. Keep hosted app-config.production.yaml unchanged.
+backend:
+  listen:
+    host: 127.0.0.1
+    port: 7007
+proxy:
+  endpoints:
+    '/data-ops':
+      target: http://127.0.0.1:8000/api/v1/data-ops
+      credentials: require
+      allowedMethods: [GET]
+      headers:
+        Authorization: Bearer ${DATA_OPS_API_TOKEN}

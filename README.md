@@ -42,3 +42,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Local API docs are at http://localhost:8000/docs. The root `catalog-info.yaml` registers only the platform components, team, owner identity, and the existing developer API contract. Source connector tooling and research data remain separate from displayed application content. No golf data, tokens, or OAuth secrets should be committed to this public repository.
+
+## Coordinated GolfDB+ stack
+
+Keep all three repositories as sibling checkouts. See [the environment workflow](docs/stack-workflow.md) for the one-command launcher, CI integration, environment variables and hosted release gate.

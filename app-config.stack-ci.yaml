@@ -1,0 +1,28 @@
+# GitHub Actions only: isolated runner PostgreSQL, no Neon access.
+backend:
+  database:
+    client: pg
+    pluginDivisionMode: schema
+    connection:
+      host: 127.0.0.1
+      port: 5432
+      user: postgres
+      password: stack-ci-only
+      database: backstage_ci
+auth:
+  # The CI portal uses the same production-mode frontend build.
+  environment: production
+  providers:
+    github:
+      production:
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: userIdMatchingUserEntityAnnotation
+catalog:
+  locations:
+    - type: file
+      target: ${GOLFDB_CATALOG_FILE}
+      rules:
+        - allow: [Group, User, Component, System, API, Resource]

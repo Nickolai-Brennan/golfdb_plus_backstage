@@ -1,0 +1,109 @@
+name: GolfDB+ integrated stack
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      frontend_ref:
+        description: Frontend branch, tag, or commit (default main)
+        required: false
+        type: string
+        default: main
+      backend_ref:
+        description: Backend branch, tag, or commit (default main)
+        required: false
+        type: string
+        default: main
+  workflow_call:
+    inputs:
+      frontend_ref:
+        type: string
+        required: false
+        default: main
+      backend_ref:
+        type: string
+        required: false
+        default: main
+      backstage_ref:
+        type: string
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    name: Build and launch all three repositories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: stack-ci-only
+          POSTGRES_DB: backstage_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d backstage_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - name: Checkout independent backend
+        uses: actions/checkout@v4
+        with:
+          repository: Nickolai-Brennan/golfdb_plus_backend
+          ref: ${{ inputs.backend_ref || 'main' }}
+          path: golfdb_plus_backend
+          persist-credentials: false
+      - name: Checkout independent frontend
+        uses: actions/checkout@v4
+        with:
+          repository: Nickolai-Brennan/golfdb_plus_frontend
+          ref: ${{ inputs.frontend_ref || 'main' }}
+          path: golfdb_plus_frontend
+          persist-credentials: false
+      - name: Checkout independent Backstage
+        uses: actions/checkout@v4
+        with:
+          repository: Nickolai-Brennan/golfdb_plus_backstage
+          ref: ${{ github.repository == 'Nickolai-Brennan/golfdb_plus_backstage' && github.sha || inputs.backstage_ref || 'main' }}
+          path: golfdb_plus_backstage
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: golfdb_plus_backend/requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: golfdb_plus_frontend/package-lock.json
+      - name: Native build prerequisites and Corepack
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsqlite3-dev
+          corepack enable
+      - name: Record exact commit revisions
+        shell: bash
+        run: |
+          {
+            echo '### GolfDB+ stack commit set'
+            for repo in golfdb_plus_backend golfdb_plus_frontend golfdb_plus_backstage; do
+              echo "- \`$repo\`: \`$(git -C "$repo" rev-parse HEAD)\`"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Test orchestration and install locked environments
+        run: |
+          python -m unittest discover -s golfdb_plus_backstage/tools/stack -v
+          python golfdb_plus_backstage/tools/stack/stack.py prepare
+      - name: Unit tests, API contract and production builds
+        run: python golfdb_plus_backstage/tools/stack/stack.py test
+      - name: Install Chromium for integration smoke
+        working-directory: golfdb_plus_backstage
+        run: corepack yarn@4.13.0 playwright install --with-deps chromium
+      - name: Launch in dependency order and verify browser flow
+        run: python golfdb_plus_backstage/tools/stack/stack.py up --ci --browser

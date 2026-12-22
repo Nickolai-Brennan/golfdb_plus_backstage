@@ -562,6 +562,85 @@
           }
         ]
       }
+    },
+    "/api/v1/schedule": {
+      "get": {
+        "tags": [
+          "Tournament Schedule"
+        ],
+        "summary": "Get Schedule",
+        "description": "Paginated public-domain event metadata, behind existing service authentication.",
+        "operationId": "get_schedule_api_v1_schedule_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "season",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "default": 2027,
+              "title": "Season"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TournamentScheduleRow"
+                  },
+                  "title": "Response Get Schedule Api V1 Schedule Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1207,6 +1286,128 @@
           "constraints"
         ],
         "title": "Table"
+      },
+      "TournamentScheduleRow": {
+        "properties": {
+          "schedule_id": {
+            "type": "string",
+            "title": "Schedule Id"
+          },
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "event_name": {
+            "type": "string",
+            "title": "Event Name"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "week_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Week End"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "location_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Name"
+          },
+          "fedexcup_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fedexcup Points"
+          },
+          "event_category": {
+            "type": "string",
+            "title": "Event Category"
+          },
+          "pga_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pga Event Id"
+          },
+          "identity_status": {
+            "type": "string",
+            "title": "Identity Status"
+          },
+          "date_basis": {
+            "type": "string",
+            "title": "Date Basis"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "source_published": {
+            "type": "string",
+            "format": "date",
+            "title": "Source Published"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schedule_id",
+          "season",
+          "event_name",
+          "week_start",
+          "week_end",
+          "course_name",
+          "location_name",
+          "fedexcup_points",
+          "event_category",
+          "pga_event_id",
+          "identity_status",
+          "date_basis",
+          "source_url",
+          "source_published",
+          "notes"
+        ],
+        "title": "TournamentScheduleRow"
       },
       "ValidationError": {
         "properties": {
