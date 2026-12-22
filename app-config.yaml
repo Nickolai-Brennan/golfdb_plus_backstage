@@ -12,6 +12,9 @@ app:
           path: /
     # No welcome panel, schedule widget, or demo dashboard.
     - page:home: false
+    - page:scaffolder: false
+    - page:catalog-import: false
+    - page:kubernetes: false
 
 organization:
   name: GolfDB+
@@ -45,7 +48,6 @@ backend:
     pluginSources:
       - auth
       - catalog
-      - scaffolder
   # workingDirectory: /tmp # Use this to configure a working directory for the scaffolder, defaults to the OS temp-dir
 
 integrations:
@@ -59,13 +61,19 @@ integrations:
     #   apiBaseUrl: https://ghe.example.net/api/v3
     #   token: ${GHE_TOKEN}
 
+# Local development uses the same authenticated read-only proxy contract.
 proxy:
-  ### Example for how to add a proxy endpoint for the frontend.
-  ### A typical reason to do this is to handle HTTPS and CORS for internal services.
-  # endpoints:
-  #   '/test':
-  #     target: 'https://example.com'
-  #     changeOrigin: true
+  endpoints:
+    '/data-ops':
+      target: http://localhost:8000/api/v1/data-ops
+      credentials: require
+      allowedMethods: [GET]
+      headers:
+        Authorization: Bearer ${DATA_OPS_API_TOKEN}
+    '/legacy-health':
+      target: http://localhost:8000/health
+      credentials: require
+      allowedMethods: [GET]
 
 # Reference documentation http://backstage.io/docs/features/techdocs/configuration
 # Note: After experimenting with basic setup, use CI/CD to generate docs
@@ -107,6 +115,7 @@ scaffolder:
   # see https://backstage.io/docs/features/software-templates/configuration for software template options
 
 catalog:
+  readonly: true
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration

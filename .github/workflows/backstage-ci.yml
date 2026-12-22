@@ -1,0 +1,61 @@
+name: Backstage platform validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      smoke_live:
+        description: Run credential-free live release smoke checks
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: backstage-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: corepack enable
+      - run: corepack yarn@4.13.0 install --immutable
+      - run: corepack yarn@4.13.0 validate:catalog
+      - run: corepack yarn@4.13.0 tsc
+      - run: corepack yarn@4.13.0 workspace app test --watch=false --runInBand
+      - run: corepack yarn@4.13.0 workspace backend test --watch=false --runInBand
+      - run: corepack yarn@4.13.0 build:frontend
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - run: corepack yarn@4.13.0 build:backend
+  handbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r techdocs-requirements.txt
+      - run: mkdocs build --strict
+  smoke-live:
+    if: github.event_name == 'workflow_dispatch' && inputs.smoke_live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: node scripts/smoke-platform.mjs

@@ -8,6 +8,9 @@ app:
         config:
           path: /
     - page:home: false
+    - page:scaffolder: false
+    - page:catalog-import: false
+    - page:kubernetes: false
 organization:
   name: GolfDB+
 backend:

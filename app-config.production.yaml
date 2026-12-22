@@ -29,6 +29,7 @@ auth:
           resolvers:
             - resolver: userIdMatchingUserEntityAnnotation
 catalog:
+  readonly: true
   locations:
     - type: url
       target: https://github.com/Nickolai-Brennan/golfdb_plus_backstage/blob/main/catalog-info.yaml
@@ -45,3 +46,22 @@ proxy:
       allowedMethods: [GET]
       headers:
         Authorization: Bearer ${DATA_OPS_API_TOKEN}
+    '/legacy-health':
+      target: https://golfdb-plus-fastapi-7vak.onrender.com/health
+      credentials: require
+      allowedMethods: [GET]
+    '/independent-health':
+      target: https://golfdb-plus-backend.onrender.com/health
+      credentials: require
+      allowedMethods: [GET]
+
+# Container runs trusted, repository-reviewed MkDocs locally; no Docker socket.
+# The generated site is a rebuildable cache, not durable operational data.
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+    mkdocs:
+      disableExternalFonts: true
+  publisher:
+    type: local

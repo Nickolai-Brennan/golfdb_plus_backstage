@@ -24,7 +24,10 @@ export const SidebarContent = NavContentBlueprint.make({
       // Skipped items
       nav.take('page:search'); // Using search modal instead
       nav.take('page:notifications'); // Using NotificationsSidebarItem manually instead
-      nav.take('page:home'); // The minimal portal has no home dashboard
+      nav.take('page:home'); // Keep the catalog as the landing page.
+      nav.take('page:kubernetes'); // No cluster is registered.
+      nav.take('page:scaffolder'); // Templates require separate review.
+      nav.take('page:catalog-import'); // Catalog is source-controlled.
 
       return (
         <Sidebar>
@@ -35,7 +38,9 @@ export const SidebarContent = NavContentBlueprint.make({
           <SidebarDivider />
           <SidebarGroup label="Menu" icon={<MenuIcon />}>
             {nav.take('page:catalog')}
-            {nav.take('page:scaffolder')}
+            {nav.take('page:golfdb-operations')}
+            {nav.take('page:api-docs')}
+            {nav.take('page:techdocs')}
             <SidebarDivider />
             <SidebarScrollWrapper>
               {nav.rest({ sortBy: 'title' })}

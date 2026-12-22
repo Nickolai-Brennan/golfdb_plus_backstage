@@ -1,0 +1,11 @@
+site_name: GolfDB+ Platform Handbook
+site_description: Developer portal operations and integration runbooks
+docs_dir: handbook
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Operations: operations.md
+  - Deployment: deployment.md
+  - Security: security.md
+plugins:
+  - techdocs-core
