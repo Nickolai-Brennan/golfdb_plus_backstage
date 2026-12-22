@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GolfDB+ Data Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#101a20;--surface:#17262e;--line:#354852;--accent:#83dec2;--muted:#a9bcc7}
+*{box-sizing:border-box}body{background:var(--bg);color:#eef5f7;font:15px/1.5 system-ui,sans-serif;margin:0}main{max-width:1200px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}h1{font-size:26px;margin:0}h2,h3{margin:0 0 10px}small,.muted{color:var(--muted)}button,input,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:9px 12px}button{cursor:pointer}button:hover,button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}input[type=search]{width:100%}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:18px 0}.stat,.panel,article{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:15px}.stat b{display:block;font-size:24px;color:var(--accent)}.work{display:grid;grid-template-columns:260px 1fr;gap:14px}.list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:65vh;overflow:auto}.list button{text-align:left;overflow-wrap:anywhere}.list button[aria-selected=true]{background:#204339}.list small{display:block}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#244338;color:#c5f7e2;border:1px solid #436657;border-radius:20px;padding:3px 9px;font-size:12px}.warn{background:#463d27;color:#ffe1a2;border-color:#625630}.relations{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin:12px 0 20px}.relations div{display:flex;flex-direction:column;gap:6px;min-width:0}.relations button{overflow-wrap:anywhere;padding:7px}.focus{border:2px solid var(--accent);border-radius:8px;text-align:center;padding:12px;overflow-wrap:anywhere}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td{overflow-wrap:anywhere}.cards{display:grid;gap:10px}.cards article{padding:14px}.cards h3{overflow-wrap:anywhere}.cards p{margin:6px 0}.cards ul{margin:6px 0;padding-left:20px}.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px}.empty{padding:20px;text-align:center;color:var(--muted)}[hidden]{display:none!important}@media(max-width:700px){main{padding:12px}.work{grid-template-columns:1fr}.list{max-height:190px}.relations{grid-template-columns:1fr}.focus{order:-1}}
+</style></head>
+<body><main>
+<header><div><h1>GolfDB+ Data Operations</h1><small id="subtitle">Load a private audit register to inspect the database map.</small></div><label><small>Load JSON register</small><br><input id="file" type="file" accept=".json,application/json"></label></header>
+<p id="error" role="alert" hidden></p>
+<section id="dashboard" hidden>
+<div class="summary" id="summary"></div>
+<nav aria-label="Data operations views"><button data-tab="map" aria-selected="true">Database map</button><button data-tab="mapping" aria-selected="false">Source mappings</button><button data-tab="schedule" aria-selected="false">Update schedules</button></nav>
+<section id="map"><div class="work"><aside class="panel"><input id="table-search" type="search" placeholder="Search tables or columns" aria-label="Search tables"><div id="table-list" class="list"></div></aside><article id="table-detail"></article></div></section>
+<section id="mapping" hidden><div class="toolbar"><input id="mapping-search" type="search" placeholder="Search sources, destinations or blockers" aria-label="Search mappings"><select id="state" aria-label="Mapping status"><option value="">All statuses</option></select></div><div id="mapping-list" class="cards"></div></section>
+<section id="schedule" hidden><div class="panel scroll"><h2>Proposed schedule</h2><p class="muted">Read-only configuration preview. All jobs require validated payload/destination contracts and an explicit activation decision.</p><table><thead><tr><th>Job</th><th>Trigger</th><th>Local time / interval</th><th>Prerequisite</th><th>State</th></tr></thead><tbody id="schedule-list"></tbody></table></div></section>
+</section>
+<p id="welcome" class="empty">Open the private register JSON. Nothing is sent to a server.</p>
+</main>
+<script id="embedded" type="application/json">null</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+const append=(node,...children)=>{node.append(...children);return node};
+let data=null,selected="";
+function foreignTarget(def){const m=/REFERENCES\s+("?\w+"?)(?:\.("?\w+"?))?/i.exec(def);return m?(m[2]?m[1]+"."+m[2]:m[1]).replaceAll('"',''):null}
+function pill(text,warn=false){return el("span",text,"pill"+(warn?" warn":""))}
+function tableRow(...vals){return append(el("tr"),...vals.map(v=>append(el("td"),typeof v==="string"?document.createTextNode(v):v)))}
+function showError(message){$("error").textContent=message;$("error").hidden=false}
+function load(register){
+ if(!register||!Array.isArray(register.schema?.tables)||!Array.isArray(register.mappings)||!Array.isArray(register.schedules))throw Error("Invalid register: schema.tables, mappings and schedules are required.");
+ data=register;$("dashboard").hidden=false;$("welcome").hidden=true;$("error").hidden=true;
+ $("subtitle").textContent=register.schema.database+" · "+register.schema.branch+" · "+register.status+" · "+register.version;
+ const ts=data.schema.tables;const stats=[["Schemas",new Set(ts.map(t=>t.schema)).size],["Tables",ts.length],["Columns",ts.reduce((n,t)=>n+t.columns.length,0)],["Foreign keys",ts.reduce((n,t)=>n+t.constraints.filter(c=>c.type==="f").length,0)],["Sources",data.mappings.length],["Active jobs",data.schedules.filter(s=>s.enabled).length]];
+ $("summary").replaceChildren(...stats.map(([s,v])=>append(el("div",undefined,"stat"),el("b",String(v)),el("small",s))));
+ $("state").replaceChildren(new Option("All statuses",""),...[...new Set(data.mappings.map(m=>m.status))].sort().map(s=>new Option(s,s)));
+ selected=ts.find(t=>t.name==="reference.player")?.name||ts[0]?.name||"";
+ renderTables();renderDetail();renderMappings();renderSchedule();
+}
+function select(name){selected=name;renderTables();renderDetail()}
+function renderTables(){
+ const filter=$("table-search").value.toLowerCase();$("table-list").replaceChildren();
+ for(const t of data.schema.tables.filter(t=>[t.name,...t.columns.map(c=>c.name)].join(" ").toLowerCase().includes(filter))){
+ const b=append(el("button",t.name),el("small",t.row_count+" rows · "+t.columns.length+" columns"));b.setAttribute("aria-selected",String(t.name===selected));b.onclick=()=>select(t.name);$("table-list").append(b);
+ }}
+function renderDetail(){
+ const t=data.schema.tables.find(x=>x.name===selected), root=$("table-detail");root.replaceChildren();if(!t){root.append(el("p","No table selected."));return}
+ root.append(el("h2",t.name),append(el("div",undefined,"pills"),pill(t.row_count+" rows"),pill(t.columns.length+" columns"),pill(t.constraints.filter(c=>c.type==="p").length+" primary keys")));
+ const parents=[...new Set(t.constraints.filter(c=>c.type==="f").map(c=>foreignTarget(c.definition)).filter(Boolean))];
+ const children=data.schema.tables.filter(x=>x.constraints.some(c=>c.type==="f"&&foreignTarget(c.definition)===t.name)).map(x=>x.name);
+ const group=(title,items)=>{const g=append(el("div"),el("small",title));for(const n of items){const b=el("button",n);b.onclick=()=>select(n);g.append(b)}if(!items.length)g.append(el("small","None"));return g};
+ root.append(el("h3","Relationship map"),append(el("div",undefined,"relations"),group("References ←",parents),el("div",t.name,"focus"),group("← Referenced by",children)));
+ const cols=append(el("table"),append(el("thead"),append(el("tr"),...["Column","Data type","Nullable"].map(s=>el("th",s)))),append(el("tbody"),...t.columns.map(c=>tableRow(c.name,c.type,c.nullable?"Yes":"No"))));
+ root.append(el("h3","Columns"),append(el("div",undefined,"scroll"),cols));
+ root.append(el("h3","Constraints"));for(const c of t.constraints)root.append(el("p",c.definition,"muted"));
+}
+function renderMappings(){
+ const q=$("mapping-search").value.toLowerCase(),s=$("state").value,r=$("mapping-list");r.replaceChildren();
+ for(const m of data.mappings.filter(m=>(!s||m.status===s)&&JSON.stringify(m).toLowerCase().includes(q))){
+ const a=append(el("article"),el("h3",m.source),append(el("div",undefined,"pills"),pill(m.status,true),pill(m.enabled?"Enabled":"Disabled",true)),el("p",m.grain,"muted"));
+ a.append(el("p","Targets: "+(m.targets.join(", ")||"Raw archive only")),append(el("ul"),...m.blockers.map(b=>el("li",b))));
+ if(m.field_candidates.length){const det=append(el("details"),el("summary",m.field_candidates.length+" field candidates"));for(const x of m.field_candidates)det.append(el("p",x.source_path+" → "+x.destination+" — "+x.transform));a.append(det)}
+ r.append(a);
+ }}
+function renderSchedule(){const r=$("schedule-list");r.replaceChildren(...data.schedules.map(s=>tableRow(s.job,s.mode,s.local_time??(s.interval_minutes?s.interval_minutes+" min":"—"),s.prerequisites,pill(s.enabled?"Enabled":"Disabled",true))))}
+for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>{for(const x of document.querySelectorAll("[data-tab]")){x.setAttribute("aria-selected",String(x===b));$(x.dataset.tab).hidden=x!==b}};
+$("table-search").oninput=()=>data&&renderTables();$("mapping-search").oninput=()=>data&&renderMappings();$("state").onchange=()=>data&&renderMappings();
+$("file").onchange=async e=>{try{if(e.target.files[0])load(JSON.parse(await e.target.files[0].text()))}catch(e){showError(e.message)}};
+try{const initial=JSON.parse($("embedded").textContent);if(initial)load(initial)}catch(e){showError(e.message)}
+</script></body></html>
