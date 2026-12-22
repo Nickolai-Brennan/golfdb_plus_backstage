@@ -1,0 +1,134 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PGA TOURCAST Range \u2013 observed read contract",
+    "version": "0.1.0",
+    "description": "Unofficial observed website read endpoints; future coverage and licensing require validation."
+  },
+  "servers": [
+    {
+      "url": "https://data-api.pgatour.com/scoring/tcotr"
+    }
+  ],
+  "paths": {
+    "/{tournamentId}": {
+      "get": {
+        "summary": "Tournament player and session index",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[0-9]{7}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tournament overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "tournamentId",
+                    "players",
+                    "availableSessions"
+                  ],
+                  "properties": {
+                    "tournamentId": {
+                      "type": "string"
+                    },
+                    "players": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "availableSessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{tournamentId}/player/{playerId}/{sessionDate}": {
+      "get": {
+        "summary": "Practice session",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[0-9]{7}$"
+            }
+          },
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "sessionDate",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practice session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "tournamentId",
+                    "playerId",
+                    "sessionId",
+                    "rangeShots"
+                  ],
+                  "properties": {
+                    "tournamentId": {
+                      "type": "string"
+                    },
+                    "playerId": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "rangeShots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
