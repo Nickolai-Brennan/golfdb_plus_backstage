@@ -7,6 +7,7 @@ app:
     - page:catalog:
         config:
           path: /
+    - page:home: false
 organization:
   name: GolfDB+
 backend:

@@ -5,8 +5,6 @@ import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import { createApp } from '@backstage/frontend-defaults';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import { navModule } from './modules/nav';
-import { homeModule } from './modules/home';
-import { schedule2027Module } from './modules/home/schedule2027Module';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
@@ -25,5 +23,5 @@ const signInPage = SignInPageBlueprint.make({
 });
 
 export default createApp({
-  features: [catalogPlugin, navModule, homeModule, schedule2027Module, createFrontendModule({pluginId: 'app', extensions: [signInPage]})],
+  features: [catalogPlugin, navModule, createFrontendModule({pluginId: 'app', extensions: [signInPage]})],
 });

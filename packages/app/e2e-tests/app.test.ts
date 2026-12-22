@@ -16,18 +16,10 @@
 
 import { test, expect } from '@playwright/test';
 
-test('App should render the welcome page', async ({ page }) => {
+test('Portal requires GitHub sign-in, without demo or guest entry', async ({ page }) => {
   await page.goto('/');
-
-  const enterButton = page.getByRole('button', { name: 'Enter' });
-  await expect(enterButton).toBeVisible();
-  await enterButton.click();
-
-  const nav = page.getByRole('navigation', { name: 'sidebar nav' });
-  await expect(
-    nav.getByRole('link', { name: 'Catalog', exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'APIs', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('Sign in with your authorized GolfDB+ GitHub account')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Welcome to Backstage!', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('2027 PGA TOUR Tournament Schedule', { exact: true })).toHaveCount(0);
 });
